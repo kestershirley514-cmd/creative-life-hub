@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useRef, useState } from 'react'
 import { useStore, parseCapture } from '../state/store'
 import { PageHeader } from '../components/AppShell'
@@ -27,7 +28,7 @@ function RoomCard({ room }: { room: Item }) {
         )}
       </span>
       <span className="row-title">{room.title}</span>
-      <span className="row-meta">{steps.length ? `${done} of ${steps.length} steps done` : 'Just dreaming'}</span>
+      <span className="row-meta">{steps.length ? t("{done} of {length} steps done", { done, length: steps.length }) : t("Just dreaming")}</span>
     </a>
   )
 }
@@ -46,26 +47,26 @@ export function InteriorStudio() {
   }
   return (
     <div className="stack">
-      <PageHeader title="🛋️ Interior Studio" back="#/modules" />
+      <PageHeader title={t("🛋️ Interior Studio")} back="#/modules" />
       {naming ? (
         <div className="card stack-sm">
           <form className="inline-form full-w" onSubmit={(e) => { e.preventDefault(); create(name) }}>
-            <input autoFocus className="input" placeholder="Which room?" aria-label="Room name" value={name} onChange={(e) => setName(e.target.value)} />
-            <button className="btn primary" type="submit" disabled={!name.trim()}>Create</button>
+            <input autoFocus className="input" placeholder={t("Which room?")} aria-label={t("Room name")} value={name} onChange={(e) => setName(e.target.value)} />
+            <button className="btn primary" type="submit" disabled={!name.trim()}>{t("Create")}</button>
           </form>
           <div className="chips">
-            {ROOM_IDEAS.filter((r) => !rooms.some((x) => x.title === r)).map((r) => <button key={r} className="chip" onClick={() => create(r)}>{r}</button>)}
+            {ROOM_IDEAS.map((r) => t(r)).filter((r) => !rooms.some((x) => x.title === r)).map((r) => <button key={r} className="chip" onClick={() => create(r)}>{r}</button>)}
           </div>
-          <button className="btn-link muted" onClick={() => setNaming(false)}>Cancel</button>
+          <button className="btn-link muted" onClick={() => setNaming(false)}>{t("Cancel")}</button>
         </div>
       ) : (
-        <button className="btn primary" onClick={() => setNaming(true)}><Icon name="plus" size={18} /> New room</button>
+        <button className="btn primary" onClick={() => setNaming(true)}><Icon name="plus" size={18} /> {t("New room")}</button>
       )}
       {rooms.length ? <div className="album-grid">{rooms.map((r) => <RoomCard key={r.id} room={r} />)}</div>
-        : !naming && <div className="empty"><p>Start with one room. Collect photos and colours you love — no plan needed yet.</p></div>}
+        : !naming && <div className="empty"><p>{t("Start with one room. Collect photos and colours you love — no plan needed yet.")}</p></div>}
       {loose.length > 0 && (
         <section className="stack-tight">
-          <h2 className="label">Saved inspiration</h2>
+          <h2 className="label">{t("Saved inspiration")}</h2>
           <ul className="list">{loose.map((i) => (
             <li key={i.id} className="row"><button className="row-main" onClick={() => openItem(i.id)}><span className="row-text"><span className="row-title">{i.title}</span>{i.url && <span className="row-meta">{domain(i.url)}</span>}</span></button></li>
           ))}</ul>
@@ -85,23 +86,23 @@ export function RoomView({ id }: { id: string }) {
   if (!room) {
     return (
       <div className="stack">
-        <PageHeader title="Room" back="#/modules/interior" />
-        <div className="empty"><p>This room isn't here anymore.</p><a className="btn" href="#/modules/interior">Back to Interior Studio</a></div>
+        <PageHeader title={t("Room")} back="#/modules/interior" />
+        <div className="empty"><p>{t("This room isn't here anymore.")}</p><a className="btn" href="#/modules/interior">{t("Back to Interior Studio")}</a></div>
       </div>
     )
   }
-  const pick = (t: Tab) => { setTab(t); sessionStorage.setItem(key, t) }
+  const pick = (tk: Tab) => { setTab(tk); sessionStorage.setItem(key, tk) }
   const steps = room.steps ?? []
   const next = steps.find((s) => !s.done)
   return (
     <div className="stack">
       <PageHeader title={room.title} back="#/modules/interior">
-        <button className="btn-link" onClick={() => openItem(room.id)}>Edit</button>
+        <button className="btn-link" onClick={() => openItem(room.id)}>{t("Edit")}</button>
       </PageHeader>
-      {next && <p className="soft-note-box"><span className="label">Next small step</span><br />{next.text}</p>}
-      <div className="tabs" role="tablist" aria-label="Room sections">
-        {([['board', 'Moodboard'], ['steps', 'Steps'], ['ideas', 'Ideas & links']] as [Tab, string][]).map(([t, l]) => (
-          <button key={t} role="tab" id={`tab-${t}`} aria-selected={tab === t} aria-controls="room-panel" className={tab === t ? 'on' : ''} onClick={() => pick(t)}>{l}</button>
+      {next && <p className="soft-note-box"><span className="label">{t("Next small step")}</span><br />{next.text}</p>}
+      <div className="tabs" role="tablist" aria-label={t("Room sections")}>
+        {([['board', t('Moodboard')], ['steps', t('Steps')], ['ideas', t('Ideas & links')]] as [Tab, string][]).map(([tk, l]) => (
+          <button key={tk} role="tab" id={`tab-${tk}`} aria-selected={tab === tk} aria-controls="room-panel" className={tab === tk ? 'on' : ''} onClick={() => pick(tk)}>{l}</button>
         ))}
       </div>
       <div id="room-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
@@ -122,24 +123,24 @@ function Moodboard({ room }: { room: Item }) {
   return (
     <div className="stack">
       <label className="btn primary">
-        <Icon name="camera" size={18} /> Add photos
+        <Icon name="camera" size={18} /> {t("Add photos")}
         <input ref={input} type="file" accept="image/*" multiple className="sr-only"
           onChange={async (e) => { const f = [...(e.target.files ?? [])]; if (input.current) input.current.value = ''; await attachFiles(room.id, f) }} />
       </label>
       {photos.length ? <PhotoGrid ids={photos} title={room.title} board={photos.length > 3} onRemove={(m) => removeMedia(room.id, m)} />
-        : <div className="empty"><p>Add photos of the room as it is now, and pictures that inspire you.</p></div>}
+        : <div className="empty"><p>{t("Add photos of the room as it is now, and pictures that inspire you.")}</p></div>}
 
       <section className="card stack-sm" aria-labelledby="pal-h">
-        <h3 id="pal-h" className="label">Colours</h3>
+        <h3 id="pal-h" className="label">{t("Colours")}</h3>
         {palette.length > 0 && (
           <ul className="palette">
             {palette.map((c) => (
               <li key={c}>
                 <span className="swatch" style={{ background: c }} aria-hidden="true" />
                 <span className="small">{c.toUpperCase()}</span>
-                <button className="icon-btn small" aria-label={`Remove colour ${c}`} onClick={() => {
+                <button className="icon-btn small" aria-label={t("Remove colour {c}", { c })} onClick={() => {
                   updateItem(room.id, { palette: palette.filter((x) => x !== c) })
-                  showToast('Colour removed', () => updateItem(room.id, { palette }))
+                  showToast(t("Colour removed"), () => updateItem(room.id, { palette }))
                 }}>×</button>
               </li>
             ))}
@@ -147,10 +148,10 @@ function Moodboard({ room }: { room: Item }) {
         )}
         <div className="row-flex">
           <label className="colour-pick">
-            <input type="color" value={colour} onChange={(e) => setColour(e.target.value)} aria-label="Pick a colour" />
+            <input type="color" value={colour} onChange={(e) => setColour(e.target.value)} aria-label={t("Pick a colour")} />
             <span className="small">{colour.toUpperCase()}</span>
           </label>
-          <button className="btn" disabled={palette.includes(colour)} onClick={() => updateItem(room.id, { palette: [...palette, colour] })}>Add colour</button>
+          <button className="btn" disabled={palette.includes(colour)} onClick={() => updateItem(room.id, { palette: [...palette, colour] })}>{t("Add colour")}</button>
         </div>
       </section>
     </div>
@@ -169,11 +170,11 @@ function RoomSteps({ room }: { room: Item }) {
         if (!text.trim()) return
         save([...steps, { id: uid(), text: text.trim(), done: false }]); setText('')
       }}>
-        <input className="input" placeholder="A small step, e.g. measure the window" aria-label="Add a step" value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn" type="submit" disabled={!text.trim()}>Add</button>
+        <input className="input" placeholder={t("A small step, e.g. measure the window")} aria-label={t("Add a step")} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn" type="submit" disabled={!text.trim()}>{t("Add")}</button>
       </form>
       {steps.length === 0 ? (
-        <div className="empty"><p>No steps yet. Small ones work best: “measure the wall”, “pick 3 paint samples”.</p></div>
+        <div className="empty"><p>{t("No steps yet. Small ones work best: “measure the wall”, “pick 3 paint samples”.")}</p></div>
       ) : (
         <ul className="steps card">
           {steps.map((s) => (
@@ -182,7 +183,7 @@ function RoomSteps({ room }: { room: Item }) {
                 <input type="checkbox" checked={s.done} onChange={() => save(steps.map((x) => x.id === s.id ? { ...x, done: !x.done } : x))} />
                 <span className={s.done ? 'struck' : ''}>{s.text}</span>
               </label>
-              <button className="icon-btn small" aria-label={`Remove step ${s.text}`} onClick={() => save(steps.filter((x) => x.id !== s.id))}>×</button>
+              <button className="icon-btn small" aria-label={t("Remove step {text}", { text: s.text })} onClick={() => save(steps.filter((x) => x.id !== s.id))}>×</button>
             </li>
           ))}
         </ul>
@@ -201,20 +202,20 @@ function RoomIdeas({ room }: { room: Item }) {
         e.preventDefault()
         if (!text.trim()) return
         const { title, url, tags } = parseCapture(text)
-        await createItem({ place: 'interior', kind: url ? 'link' : 'idea', title: title || url || 'Idea', url, tags: tags.length ? tags : undefined, parentId: room.id })
+        await createItem({ place: 'interior', kind: url ? 'link' : 'idea', title: title || url || t('Idea'), url, tags: tags.length ? tags : undefined, parentId: room.id })
         setText('')
       }}>
-        <input className="input" placeholder="Paste a link or write an idea" aria-label="Add an idea or link" value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn" type="submit" disabled={!text.trim()}>Add</button>
+        <input className="input" placeholder={t("Paste a link or write an idea")} aria-label={t("Add an idea or link")} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn" type="submit" disabled={!text.trim()}>{t("Add")}</button>
       </form>
-      {ideas.length === 0 ? <div className="empty"><p>Shop links, Pinterest pins, a lamp you saw — keep them here.</p></div> : (
+      {ideas.length === 0 ? <div className="empty"><p>{t("Shop links, Pinterest pins, a lamp you saw — keep them here.")}</p></div> : (
         <ul className="list">
           {ideas.map((i) => (
             <li key={i.id} className="row">
               <button className="row-main" onClick={() => openItem(i.id)}>
                 <span className="row-text"><span className="row-title">{i.title}</span>{i.url && <span className="row-meta">{domain(i.url)}</span>}</span>
               </button>
-              {i.url && <a className="icon-btn small" href={i.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${i.title}`}>↗</a>}
+              {i.url && <a className="icon-btn small" href={i.url} target="_blank" rel="noopener noreferrer" aria-label={t("Open {title}", { title: i.title })}>↗</a>}
             </li>
           ))}
         </ul>

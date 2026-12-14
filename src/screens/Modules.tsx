@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import { MODULES, placeInfo } from '../data/modules'
 import { useStore } from '../state/store'
@@ -19,7 +20,7 @@ export function Modules() {
   const { items, settings } = useStore()
   return (
     <div className="stack">
-      <PageHeader title="Studios" />
+      <PageHeader title={t("Studios")} />
       <ul className="module-grid">
         {MODULES.map((m) => {
           const n = items.filter((i) => i.place === m.id && i.status === 'active').length
@@ -31,7 +32,7 @@ export function Modules() {
                   <span className="row-title">{m.name}</span>
                   <span className="row-meta">{m.blurb}</span>
                 </span>
-                {n > 0 && !settings.quiet && <span className="count" aria-label={`${n} items`}>{n}</span>}
+                {n > 0 && !settings.quiet && <span className="count" aria-label={t("{n} items", { n })}>{n}</span>}
               </a>
             </li>
           )
@@ -68,14 +69,14 @@ export function ModuleView({ id }: { id: string }) {
       <p className="muted">{info.blurb}</p>
       <ItemList items={active} empty={
         <>
-          <p>Nothing here yet — and that's fine.</p>
-          <button className="btn primary" onClick={() => openCapture(id as ModuleId)}><Icon name="plus" size={18} /> Add the first one</button>
+          <p>{t("Nothing here yet — and that's fine.")}</p>
+          <button className="btn primary" onClick={() => openCapture(id as ModuleId)}><Icon name="plus" size={18} /> {t("Add the first one")}</button>
         </>
       } />
       {later.length > 0 && (
         <>
           <button className="disclosure" aria-expanded={showLater} onClick={() => setShowLater(!showLater)}>
-            Later ({later.length}) <span aria-hidden="true">{showLater ? '▴' : '▾'}</span>
+            {t("Later (")}{later.length}) <span aria-hidden="true">{showLater ? '▴' : '▾'}</span>
           </button>
           {showLater && <ItemList items={later} empty={null} />}
         </>
@@ -83,12 +84,12 @@ export function ModuleView({ id }: { id: string }) {
       {done.length > 0 && (
         <>
           <button className="disclosure" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
-            Done ({done.length}) <span aria-hidden="true">{showDone ? '▴' : '▾'}</span>
+            {t("Done (")}{done.length}) <span aria-hidden="true">{showDone ? '▴' : '▾'}</span>
           </button>
           {showDone && <ItemList items={done} empty={null} />}
         </>
       )}
-      <p className="muted small">Full {info.name} features arrive in a later phase. Everything you save now will carry over.</p>
+      <p className="muted small">{t("Full {name} features arrive in a later phase. Everything you save now will carry over.", { name: info.name })}</p>
     </div>
   )
 }

@@ -1,36 +1,37 @@
+import { t } from '../i18n'
 import { useMemo, useState } from 'react'
 import { useStore } from '../state/store'
 
-export const normTag = (t: string) => t.trim().replace(/^#+/, '').toLowerCase().replace(/\s+/g, '-')
+export const normTag = (tk: string) => tk.trim().replace(/^#+/, '').toLowerCase().replace(/\s+/g, '-')
 
 export function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
   const { items } = useStore()
   const [text, setText] = useState('')
   const all = useMemo(() => {
     const s = new Set<string>()
-    items.forEach((i) => i.tags?.forEach((t) => s.add(t)))
+    items.forEach((i) => i.tags?.forEach((tk) => s.add(tk)))
     return [...s].sort()
   }, [items])
   const q = normTag(text)
-  const suggestions = q ? all.filter((t) => t.startsWith(q) && !tags.includes(t)).slice(0, 5) : []
+  const suggestions = q ? all.filter((tk) => tk.startsWith(q) && !tags.includes(tk)).slice(0, 5) : []
 
   const add = (raw: string) => {
-    const t = normTag(raw)
-    if (t && !tags.includes(t)) onChange([...tags, t])
+    const tk = normTag(raw)
+    if (tk && !tags.includes(tk)) onChange([...tags, tk])
     setText('')
   }
 
   return (
     <div className="tag-editor">
       <ul className="tags">
-        {tags.map((t) => (
-          <li key={t} className="tag">
-            #{t}
-            <button aria-label={`Remove tag ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))}>×</button>
+        {tags.map((tk) => (
+          <li key={tk} className="tag">
+            #{tk}
+            <button aria-label={t('Remove tag {tag}', { tag: tk })} onClick={() => onChange(tags.filter((x) => x !== tk))}>×</button>
           </li>
         ))}
         <li className="tag-input">
-          <input className="input" value={text} placeholder={tags.length ? 'Add tag' : 'Add a tag, e.g. italy'} aria-label="Add tag"
+          <input className="input" value={text} placeholder={tags.length ? t("Add tag") : t("Add a tag, e.g. italy")} aria-label={t("Add tag")}
             onChange={(e) => {
               const v = e.target.value
               if (/[,\s]$/.test(v) && v.trim()) add(v)
@@ -43,7 +44,7 @@ export function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: st
         </li>
       </ul>
       {suggestions.length > 0 && (
-        <div className="suggest" aria-label="Existing tags">
+        <div className="suggest" aria-label={t("Existing tags")}>
           {suggestions.map((s) => <button key={s} className="chip" onClick={() => add(s)}>#{s}</button>)}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { PageHeader } from '../components/AppShell'
@@ -9,7 +10,7 @@ import { dayList, fmtDay, fmtRange, tripTiming } from '../data/dates'
 import { go } from '../state/router'
 import type { Expense, ExpenseCategory, Item, PlanEntry, Step } from '../data/types'
 
-const tripLast = (t: Item) => t.endDate ?? t.date ?? ''
+const tripLast = (tk: Item) => tk.endDate ?? tk.date ?? ''
 
 function TripCard({ trip }: { trip: Item }) {
   const timing = tripTiming(trip.date, trip.endDate)
@@ -20,7 +21,7 @@ function TripCard({ trip }: { trip: Item }) {
       <span className="grow">
         <span className="row-title">{trip.title}</span>
         <span className="row-meta">{[trip.location, fmtRange(trip.date, trip.endDate)].filter(Boolean).join(' · ')}</span>
-        {timing && <span className="row-meta strong">{timing}{trip.packing?.length ? ` · ${packed} of ${trip.packing.length} packed` : ''}</span>}
+        {timing && <span className="row-meta strong">{timing}{trip.packing?.length ? t(" · {packed} of {length} packed", { packed, length: trip.packing.length }) : ''}</span>}
       </span>
       <Icon name="chevron" size={18} />
     </a>
@@ -36,58 +37,58 @@ export function TravelStudio() {
   const [pastOpen, setPastOpen] = useState(false)
   const today = todayKey()
   const trips = items.filter((i) => i.place === 'travel' && i.kind === 'trip' && i.status !== 'done')
-  const upcoming = trips.filter((t) => t.date && tripLast(t) >= today).sort((a, b) => a.date!.localeCompare(b.date!))
-  const someday = trips.filter((t) => !t.date).sort((a, b) => b.updatedAt - a.updatedAt)
-  const past = trips.filter((t) => t.date && tripLast(t) < today).sort((a, b) => b.date!.localeCompare(a.date!))
+  const upcoming = trips.filter((tk) => tk.date && tripLast(tk) >= today).sort((a, b) => a.date!.localeCompare(b.date!))
+  const someday = trips.filter((tk) => !tk.date).sort((a, b) => b.updatedAt - a.updatedAt)
+  const past = trips.filter((tk) => tk.date && tripLast(tk) < today).sort((a, b) => b.date!.localeCompare(a.date!))
   const other = items.filter((i) => i.place === 'travel' && i.kind !== 'trip' && i.kind !== 'journal' && i.status === 'active')
   const { openItem } = useStore()
 
   async function create(e: React.FormEvent) {
     e.preventDefault()
     if (!name.trim()) return
-    const t = await createItem({ place: 'travel', kind: 'trip', title: name.trim(), date: start || undefined, endDate: (start && end && end >= start) ? end : undefined, budget: { currency: 'EUR' } })
+    const tk = await createItem({ place: 'travel', kind: 'trip', title: name.trim(), date: start || undefined, endDate: (start && end && end >= start) ? end : undefined, budget: { currency: 'EUR' } })
     setCreating(false); setName(''); setStart(''); setEnd('')
-    go(`/modules/travel/trips/${t.id}`)
+    go(`/modules/travel/trips/${tk.id}`)
   }
 
   return (
     <div className="stack">
-      <PageHeader title="🧳 Travel Studio" back="#/modules" />
+      <PageHeader title={t("🧳 Travel Studio")} back="#/modules" />
       {creating ? (
         <form className="card stack-sm" onSubmit={create}>
-          <h2>New trip</h2>
-          <label className="field full-w"><span>Where to?</span>
-            <input autoFocus className="input" placeholder="e.g. Puglia with the family" value={name} onChange={(e) => setName(e.target.value)} />
+          <h2>{t("New trip")}</h2>
+          <label className="field full-w"><span>{t("Where to?")}</span>
+            <input autoFocus className="input" placeholder={t("e.g. Puglia with the family")} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <div className="memory-meta full-w">
-            <label className="field compact"><span>From (optional)</span><input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-            <label className="field compact"><span>To</span><input className="input" type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} disabled={!start} /></label>
+            <label className="field compact"><span>{t("From (optional)")}</span><input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
+            <label className="field compact"><span>{t("To")}</span><input className="input" type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} disabled={!start} /></label>
           </div>
-          <p className="muted small">No dates yet? That's fine — it becomes a “someday” trip.</p>
+          <p className="muted small">{t("No dates yet? That's fine — it becomes a “someday” trip.")}</p>
           <div className="actions">
-            <button className="btn primary" type="submit" disabled={!name.trim()}>Create trip</button>
-            <button className="btn" type="button" onClick={() => setCreating(false)}>Cancel</button>
+            <button className="btn primary" type="submit" disabled={!name.trim()}>{t("Create trip")}</button>
+            <button className="btn" type="button" onClick={() => setCreating(false)}>{t("Cancel")}</button>
           </div>
         </form>
       ) : (
-        <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New trip</button>
+        <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> {t("New trip")}</button>
       )}
 
       {trips.length === 0 && !creating && (
-        <div className="empty"><p>No trips yet. Plan a real one, or keep a dream trip for someday.</p></div>
+        <div className="empty"><p>{t("No trips yet. Plan a real one, or keep a dream trip for someday.")}</p></div>
       )}
-      {upcoming.length > 0 && <Section title="Coming up">{upcoming.map((t) => <TripCard key={t.id} trip={t} />)}</Section>}
-      {someday.length > 0 && <Section title="Someday">{someday.map((t) => <TripCard key={t.id} trip={t} />)}</Section>}
+      {upcoming.length > 0 && <Section title={t("Coming up")}>{upcoming.map((tk) => <TripCard key={tk.id} trip={tk} />)}</Section>}
+      {someday.length > 0 && <Section title={t("Someday")}>{someday.map((tk) => <TripCard key={tk.id} trip={tk} />)}</Section>}
       {past.length > 0 && (
         <>
           <button className="disclosure" aria-expanded={pastOpen} onClick={() => setPastOpen(!pastOpen)}>
-            Past trips ({past.length}) <span aria-hidden="true">{pastOpen ? '▴' : '▾'}</span>
+            {t("Past trips (")}{past.length}) <span aria-hidden="true">{pastOpen ? '▴' : '▾'}</span>
           </button>
-          {pastOpen && <div className="stack">{past.map((t) => <TripCard key={t.id} trip={t} />)}</div>}
+          {pastOpen && <div className="stack">{past.map((tk) => <TripCard key={tk.id} trip={tk} />)}</div>}
         </>
       )}
       {other.length > 0 && (
-        <Section title="Saved travel ideas">
+        <Section title={t("Saved travel ideas")}>
           <ul className="list">{other.map((i) => (
             <li key={i.id} className="row"><button className="row-main" onClick={() => openItem(i.id)}><span className="row-text"><span className="row-title">{i.title}</span></span></button></li>
           ))}</ul>
@@ -103,8 +104,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 type Tab = 'plan' | 'packing' | 'budget' | 'journal' | 'files'
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'plan', label: 'Plan' }, { id: 'packing', label: 'Packing' }, { id: 'budget', label: 'Budget' },
-  { id: 'journal', label: 'Journal' }, { id: 'files', label: 'Files' },
+  { id: 'plan', get label() { return t("Plan") } }, { id: 'packing', get label() { return t("Packing") } }, { id: 'budget', get label() { return t("Budget") } },
+  { id: 'journal', get label() { return t("Journal") } }, { id: 'files', get label() { return t("Files") } },
 ]
 
 export function TripView({ id }: { id: string }) {
@@ -115,25 +116,25 @@ export function TripView({ id }: { id: string }) {
   if (!trip) {
     return (
       <div className="stack">
-        <PageHeader title="Trip" back="#/modules/travel" />
-        <div className="empty"><p>This trip isn't here anymore.</p><a className="btn" href="#/modules/travel">Back to Travel Studio</a></div>
+        <PageHeader title={t("Trip")} back="#/modules/travel" />
+        <div className="empty"><p>{t("This trip isn't here anymore.")}</p><a className="btn" href="#/modules/travel">{t("Back to Travel Studio")}</a></div>
       </div>
     )
   }
-  const pick = (t: Tab) => { setTab(t); sessionStorage.setItem(key, t) }
+  const pick = (tk: Tab) => { setTab(tk); sessionStorage.setItem(key, tk) }
   const timing = tripTiming(trip.date, trip.endDate)
   return (
     <div className="stack">
       <PageHeader title={trip.title} back="#/modules/travel">
-        <button className="btn-link" onClick={() => openItem(trip.id)}>Edit</button>
+        <button className="btn-link" onClick={() => openItem(trip.id)}>{t("Edit")}</button>
       </PageHeader>
       <p className="muted trip-sub">
         {[trip.location, fmtRange(trip.date, trip.endDate)].filter(Boolean).join(' · ')}
         {timing && <><br /><strong className="ink">{timing}</strong></>}
       </p>
-      <div className="tabs" role="tablist" aria-label="Trip sections">
-        {TABS.map((t) => (
-          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="trip-panel" className={tab === t.id ? 'on' : ''} onClick={() => pick(t.id)}>{t.label}</button>
+      <div className="tabs" role="tablist" aria-label={t("Trip sections")}>
+        {TABS.map((tk) => (
+          <button key={tk.id} role="tab" id={`tab-${tk.id}`} aria-selected={tab === tk.id} aria-controls="trip-panel" className={tab === tk.id ? 'on' : ''} onClick={() => pick(tk.id)}>{tk.label}</button>
         ))}
       </div>
       <div id="trip-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
@@ -143,7 +144,7 @@ export function TripView({ id }: { id: string }) {
         {tab === 'journal' && <JournalTab trip={trip} />}
         {tab === 'files' && (
           <div className="stack-sm">
-            <p className="muted small">Tickets, bookings, insurance — kept on this device, available offline.</p>
+            <p className="muted small">{t("Tickets, bookings, insurance — kept on this device, available offline.")}</p>
             <Attachments item={trip} showAdd />
           </div>
         )}
@@ -170,7 +171,7 @@ function PlanTab({ trip }: { trip: Item }) {
         <input type="checkbox" checked={e.done} onChange={() => save(entries.map((x) => x.id === e.id ? { ...x, done: !x.done } : x))} />
         <span className={e.done ? 'struck' : ''}>{e.time && <span className="time">{e.time}</span>}{e.text}</span>
       </label>
-      <button className="icon-btn small" aria-label={`Remove ${e.text}`} onClick={() => save(entries.filter((x) => x.id !== e.id))}>×</button>
+      <button className="icon-btn small" aria-label={t("Remove {text}", { text: e.text })} onClick={() => save(entries.filter((x) => x.id !== e.id))}>×</button>
     </li>
   )
 
@@ -182,35 +183,35 @@ function PlanTab({ trip }: { trip: Item }) {
         save([...entries, { id: uid(), text: text.trim(), day: day || undefined, time: (day && time) || undefined, done: false }])
         setText(''); setTime('')
       }}>
-        <label className="field full-w"><span>Add to the plan</span>
-          <input className="input" placeholder="e.g. Trulli walk, or a place to see" value={text} onChange={(e) => setText(e.target.value)} />
+        <label className="field full-w"><span>{t("Add to the plan")}</span>
+          <input className="input" placeholder={t("e.g. Trulli walk, or a place to see")} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         <div className="memory-meta full-w">
-          <label className="field compact"><span>Day</span>
+          <label className="field compact"><span>{t("Day")}</span>
             <select className="input" value={day} onChange={(e) => setDay(e.target.value)}>
-              <option value="">No day yet</option>
+              <option value="">{t("No day yet")}</option>
               {days.map((d) => <option key={d} value={d}>{fmtDay(d)}</option>)}
             </select>
           </label>
-          <label className="field compact"><span>Time (optional)</span>
+          <label className="field compact"><span>{t("Time (optional)")}</span>
             <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} disabled={!day} />
           </label>
         </div>
-        <button className="btn primary" type="submit" disabled={!text.trim()}>Add</button>
+        <button className="btn primary" type="submit" disabled={!text.trim()}>{t("Add")}</button>
       </form>
 
       {days.map((d, i) => {
         const list = byDay(d)
         return (
           <section key={d} className="day">
-            <h3 className="day-h">Day {i + 1} · {fmtDay(d)}</h3>
-            {list.length ? <ul className="steps">{list.map(row)}</ul> : <p className="muted small">Free day — nothing planned.</p>}
+            <h3 className="day-h">{t("Day")} {i + 1} · {fmtDay(d)}</h3>
+            {list.length ? <ul className="steps">{list.map(row)}</ul> : <p className="muted small">{t("Free day — nothing planned.")}</p>}
           </section>
         )
       })}
       <section className="day">
-        <h3 className="day-h">Ideas & places to see</h3>
-        {ideas.length ? <ul className="steps">{ideas.map(row)}</ul> : <p className="muted small">Collect ideas here without choosing a day.</p>}
+        <h3 className="day-h">{t("Ideas & places to see")}</h3>
+        {ideas.length ? <ul className="steps">{ideas.map(row)}</ul> : <p className="muted small">{t("Collect ideas here without choosing a day.")}</p>}
       </section>
     </div>
   )
@@ -228,19 +229,19 @@ function PackingTab({ trip }: { trip: Item }) {
   const sorted = [...list.filter((p) => !p.done), ...list.filter((p) => p.done)]
   return (
     <div className="stack">
-      {list.length > 0 && <p className="muted">{packed} of {list.length} packed{packed === list.length ? ' — all set 🌿' : ''}</p>}
+      {list.length > 0 && <p className="muted">{packed} {t("of")} {list.length} {t("packed")}{packed === list.length ? t(" — all set 🌿") : ''}</p>}
       <form className="inline-form" onSubmit={(e) => {
         e.preventDefault()
         if (!text.trim()) return
         save([...list, { id: uid(), text: text.trim(), done: false }]); setText('')
       }}>
-        <input className="input" placeholder="Add something to pack" aria-label="Add something to pack" value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn" type="submit" disabled={!text.trim()}>Add</button>
+        <input className="input" placeholder={t("Add something to pack")} aria-label={t("Add something to pack")} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn" type="submit" disabled={!text.trim()}>{t("Add")}</button>
       </form>
       {list.length === 0 ? (
         <div className="empty">
-          <p>Your packing list is empty.</p>
-          <button className="btn" onClick={() => save(ESSENTIALS.map((t) => ({ id: uid(), text: t, done: false })))}>Start with the essentials ({ESSENTIALS.length})</button>
+          <p>{t("Your packing list is empty.")}</p>
+          <button className="btn" onClick={() => save(ESSENTIALS.map((tk) => ({ id: uid(), text: t(tk), done: false })))}>{t("Start with the essentials (")}{ESSENTIALS.length})</button>
         </div>
       ) : (
         <ul className="steps card">
@@ -250,7 +251,7 @@ function PackingTab({ trip }: { trip: Item }) {
                 <input type="checkbox" checked={p.done} onChange={() => save(list.map((x) => x.id === p.id ? { ...x, done: !x.done } : x))} />
                 <span className={p.done ? 'struck' : ''}>{p.text}</span>
               </label>
-              <button className="icon-btn small" aria-label={`Remove ${p.text}`} onClick={() => save(list.filter((x) => x.id !== p.id))}>×</button>
+              <button className="icon-btn small" aria-label={t("Remove {text}", { text: p.text })} onClick={() => save(list.filter((x) => x.id !== p.id))}>×</button>
             </li>
           ))}
         </ul>
@@ -259,8 +260,8 @@ function PackingTab({ trip }: { trip: Item }) {
         <button className="btn-link muted" onClick={() => {
           const before = list
           save(list.map((x) => ({ ...x, done: false })))
-          showToast('All unticked — ready to pack for the way home', () => save(before))
-        }}>Untick all (for the way home)</button>
+          showToast(t("All unticked — ready to pack for the way home"), () => save(before))
+        }}>{t("Untick all (for the way home)")}</button>
       )}
     </div>
   )
@@ -268,8 +269,8 @@ function PackingTab({ trip }: { trip: Item }) {
 
 /* ---------- Budget ---------- */
 const CATS: { id: ExpenseCategory; label: string; icon: string }[] = [
-  { id: 'travel', label: 'Getting there', icon: '🚆' }, { id: 'stay', label: 'Stay', icon: '🛏️' },
-  { id: 'food', label: 'Food', icon: '🍝' }, { id: 'fun', label: 'Fun', icon: '🎟️' }, { id: 'other', label: 'Other', icon: '🧾' },
+  { id: 'travel', get label() { return t("Getting there") }, icon: '🚆' }, { id: 'stay', get label() { return t("Stay") }, icon: '🛏️' },
+  { id: 'food', get label() { return t("Food") }, icon: '🍝' }, { id: 'fun', get label() { return t("Fun") }, icon: '🎟️' }, { id: 'other', get label() { return t("Other") }, icon: '🧾' },
 ]
 const CURRENCIES = ['EUR', 'GBP', 'USD', 'CHF', 'DKK', 'SEK', 'NOK', 'PLN', 'CZK', 'HUF', 'JPY', 'AUD', 'CAD']
 /** Accepts "12,50", "12.50", "1.234,50" and "1,234.50". */
@@ -286,7 +287,7 @@ export function parseAmount(raw: string): number | null {
 function BudgetTab({ trip }: { trip: Item }) {
   const { updateItem } = useStore()
   const currency = trip.budget?.currency ?? 'EUR'
-  const fmt = useMemo(() => new Intl.NumberFormat(undefined, { style: 'currency', currency }), [currency])
+  const fmt = useMemo(() => new Intl.NumberFormat(locale(), { style: 'currency', currency }), [currency])
   const expenses = trip.expenses ?? []
   const spent = expenses.reduce((n, e) => n + e.amount, 0)
   const total = trip.budget?.total
@@ -301,25 +302,25 @@ function BudgetTab({ trip }: { trip: Item }) {
     <div className="stack">
       <div className="card stack-sm">
         <div className="memory-meta full-w">
-          <label className="field compact"><span>Budget (optional)</span>
+          <label className="field compact"><span>{t("Budget (optional)")}</span>
             <input className="input" inputMode="decimal" placeholder="e.g. 1500" value={totalText}
               onChange={(e) => setTotalText(e.target.value)}
               onBlur={() => updateItem(trip.id, { budget: { currency, total: parseAmount(totalText) ?? undefined } })} />
           </label>
-          <label className="field compact"><span>Currency</span>
+          <label className="field compact"><span>{t("Currency")}</span>
             <select className="input" value={currency} onChange={(e) => updateItem(trip.id, { budget: { ...trip.budget, currency: e.target.value } })}>
               {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
         </div>
         <p className="budget-line">
-          <strong>{fmt.format(spent)}</strong> spent
+          <strong>{fmt.format(spent)}</strong> {t("spent")}
           {total != null && total > 0 && (spent <= total
-            ? <> of {fmt.format(total)} · <span className="muted">{fmt.format(total - spent)} left</span></>
-            : <> of {fmt.format(total)} · <span className="muted">{fmt.format(spent - total)} over — that's okay, just so you know</span></>)}
+            ? <> {t("of")} {fmt.format(total)} · <span className="muted">{fmt.format(total - spent)} {t("left")}</span></>
+            : <> {t("of")} {fmt.format(total)} · <span className="muted">{fmt.format(spent - total)} {t("over — that's okay, just so you know")}</span></>)}
         </p>
         {total != null && total > 0 && (
-          <div className="meter" role="meter" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (spent / total) * 100))}>
+          <div className="meter" role="meter" aria-label={t("Budget used")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, (spent / total) * 100))}>
             <span style={{ width: `${Math.min(100, (spent / total) * 100)}%` }} />
           </div>
         )}
@@ -331,16 +332,16 @@ function BudgetTab({ trip }: { trip: Item }) {
         save([...expenses, { id: uid(), label: label.trim(), amount: amt, category: cat }])
         setLabel(''); setAmount('')
       }}>
-        <h3 className="label">Add a cost</h3>
+        <h3 className="label">{t("Add a cost")}</h3>
         <div className="memory-meta full-w">
-          <label className="field compact"><span>What</span><input className="input" placeholder="e.g. Train to Bari" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
-          <label className="field compact"><span>Amount</span><input className="input" inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={!!amount && amt == null} /></label>
+          <label className="field compact"><span>{t("What")}</span><input className="input" placeholder={t("e.g. Train to Bari")} value={label} onChange={(e) => setLabel(e.target.value)} /></label>
+          <label className="field compact"><span>{t("Amount")}</span><input className="input" inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={!!amount && amt == null} /></label>
         </div>
-        <div className="chips" role="radiogroup" aria-label="Category">
+        <div className="chips" role="radiogroup" aria-label={t("Category")}>
           {CATS.map((c) => <button type="button" key={c.id} role="radio" aria-checked={cat === c.id} className={`chip${cat === c.id ? ' on' : ''}`} onClick={() => setCat(c.id)}>{c.icon} {c.label}</button>)}
         </div>
-        {!!amount && amt == null && <p className="small soft-warn">That amount looks unusual — try something like 12,50.</p>}
-        <button className="btn primary" type="submit" disabled={!label.trim() || amt == null}>Add cost</button>
+        {!!amount && amt == null && <p className="small soft-warn">{t("That amount looks unusual — try something like 12,50.")}</p>}
+        <button className="btn primary" type="submit" disabled={!label.trim() || amt == null}>{t("Add cost")}</button>
       </form>
 
       {expenses.length > 0 && (
@@ -356,7 +357,7 @@ function BudgetTab({ trip }: { trip: Item }) {
               <li key={e.id} className="row">
                 <span className="row-main static"><span className="row-text"><span className="row-title">{e.label}</span><span className="row-meta">{CATS.find((c) => c.id === e.category)?.label}</span></span></span>
                 <span className="amount">{fmt.format(e.amount)}</span>
-                <button className="icon-btn small" aria-label={`Remove ${e.label}`} onClick={() => save(expenses.filter((x) => x.id !== e.id))}>×</button>
+                <button className="icon-btn small" aria-label={t("Remove {label}", { label: e.label })} onClick={() => save(expenses.filter((x) => x.id !== e.id))}>×</button>
               </li>
             ))}
           </ul>
@@ -373,14 +374,14 @@ function JournalTab({ trip }: { trip: Item }) {
   const today = todayKey()
   const inTrip = trip.date && today >= trip.date && today <= (trip.endDate ?? trip.date)
   const newEntry = async () => {
-    const it = await createItem({ place: 'travel', kind: 'journal', title: 'New entry', parentId: trip.id, date: inTrip || !trip.date ? today : trip.date, location: trip.location })
+    const it = await createItem({ place: 'travel', kind: 'journal', title: t('New entry'), parentId: trip.id, date: inTrip || !trip.date ? today : trip.date, location: trip.location })
     openItem(it.id)
   }
   return (
     <div className="stack">
-      <button className="btn primary" onClick={newEntry}><Icon name="plus" size={18} /> Write today's entry</button>
+      <button className="btn primary" onClick={newEntry}><Icon name="plus" size={18} /> {t("Write today's entry")}</button>
       {entries.length === 0 ? (
-        <div className="empty"><p>A line or two a day is plenty. Add photos if you like.</p></div>
+        <div className="empty"><p>{t("A line or two a day is plenty. Add photos if you like.")}</p></div>
       ) : entries.map((e) => (
         <article key={e.id} className="memory card">
           <PhotoGrid ids={e.mediaIds ?? []} limit={3} title={e.title} />

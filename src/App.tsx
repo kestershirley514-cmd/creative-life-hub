@@ -15,6 +15,7 @@ import { GoalView } from './screens/LearningStudio'
 import { Inbox, Later } from './screens/Lists'
 import { Settings } from './screens/Settings'
 import { Data } from './screens/Data'
+import { resolveLang, setLang } from './i18n'
 
 function ApplySettings() {
   const { settings } = useStore()
@@ -29,7 +30,9 @@ function ApplySettings() {
 }
 
 function Screens() {
-  const { ready } = useStore()
+  const { ready, settings } = useStore()
+  // Set the language before anything below renders text (siblings render after this, in order).
+  setLang(resolveLang(settings.language))
   const route = useRoute()
   if (!ready) return <div className="loading" aria-busy="true" />
   return (

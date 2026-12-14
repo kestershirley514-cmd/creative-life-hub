@@ -1,13 +1,14 @@
+import { t } from '../i18n'
 import type { EntType } from '../data/types'
 
 export const ENT_TYPES: { id: EntType; label: string; one: string; icon: string; verb: string; now: string }[] = [
-  { id: 'film', label: 'Films', one: 'Film', icon: '🎬', verb: 'watch', now: 'Watching' },
-  { id: 'series', label: 'Series', one: 'Series', icon: '📺', verb: 'watch', now: 'Watching' },
-  { id: 'book', label: 'Books', one: 'Book', icon: '📖', verb: 'read', now: 'Reading' },
-  { id: 'podcast', label: 'Podcasts', one: 'Podcast', icon: '🎧', verb: 'listen to', now: 'Listening' },
-  { id: 'game', label: 'Games', one: 'Game', icon: '🎲', verb: 'play', now: 'Playing' },
+  { id: 'film', get label() { return t("Films") }, get one() { return t("Film") }, icon: '🎬', get verb() { return t("watch") }, get now() { return t("Watching") } },
+  { id: 'series', get label() { return t("Series") }, get one() { return t("Series") }, icon: '📺', get verb() { return t("watch") }, get now() { return t("Watching") } },
+  { id: 'book', get label() { return t("Books") }, get one() { return t("Book") }, icon: '📖', get verb() { return t("read") }, get now() { return t("Reading") } },
+  { id: 'podcast', get label() { return t("Podcasts") }, get one() { return t("Podcast") }, icon: '🎧', get verb() { return t("listen to") }, get now() { return t("Listening") } },
+  { id: 'game', get label() { return t("Games") }, get one() { return t("Game") }, icon: '🎲', get verb() { return t("play") }, get now() { return t("Playing") } },
 ]
-export const typeInfo = (t?: EntType) => ENT_TYPES.find((x) => x.id === t) ?? ENT_TYPES[0]
+export const typeInfo = (tk?: EntType) => ENT_TYPES.find((x) => x.id === tk) ?? ENT_TYPES[0]
 
 export function Stars({ value, onChange, label }: { value?: number; onChange: (v: number | undefined) => void; label: string }) {
   return (

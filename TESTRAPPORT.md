@@ -93,3 +93,10 @@ npx vite preview --port 4173
 ```
 
 Open daarna http://localhost:4173. Voor gebruik op je telefoon moet de app via HTTPS gehost worden, bijvoorbeeld op een gratis statische host. Dat is publiceren, en dat doen we alleen met jouw akkoord.
+
+## Update: Nederlands + kleurenschema "Ease"
+
+- **Taal**: de app volgt de taal van je apparaat (Nederlands → Nederlands). Kiezen kan in Instellingen → Uiterlijk → Taal (Apparaat / Nederlands / English). Datums en bedragen in Nederlandse notatie. Personal AI krijgt Nederlandse instructies en antwoordt in het Nederlands.
+- **Kleuren**: saliegroen, lila, zachtroze en mauve. Contrast gecontroleerd (WCAG AA) in licht en donker. Nieuw app-icoon.
+- **Tests**: nieuwe test `e2e-nl.cjs`: 20/20 geslaagd. Alle 21 schermen Nederlands, geen Engelse woorden over, axe A/AA, niet breder dan het scherm (ook bij 320 px en XL-tekst), en het wisselen van taal werkt. Alle bestaande Engelse tests slagen nog: 23, 26, 1, 24, 31, 31, 39, 47, 47, 39 en tabs.
+- **Grenzen**: wat je zelf typt (titels, notities) wordt niet vertaald. Een paar zinnen zijn uit stukjes opgebouwd en kunnen iets stroef lezen.

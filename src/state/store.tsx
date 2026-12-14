@@ -1,3 +1,4 @@
+import { t, tn } from '../i18n'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { db, todayKey, uid, yesterdayKey } from '../data/db'
 import { notePending, clearPending, forgetPending, pendingItems } from '../data/journal'
@@ -64,8 +65,8 @@ export function useStore() {
 export function parseCapture(text: string) {
   const tags: string[] = []
   let rest = text.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, (_m, pre: string, tag: string) => {
-    const t = tag.toLowerCase()
-    if (!tags.includes(t)) tags.push(t)
+    const tk = tag.toLowerCase()
+    if (!tags.includes(tk)) tags.push(tk)
     return pre
   })
   const urlMatch = rest.match(/https?:\/\/\S+/i)
@@ -158,8 +159,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSaveState('error')
       const quota = err instanceof DOMException && err.name === 'QuotaExceededError'
       showToast(quota
-        ? 'Storage is full on this device. Nothing was deleted — try removing large photos or making a backup.'
-        : 'That could not be saved. Your earlier data is untouched — please try again.')
+        ? t("Storage is full on this device. Nothing was deleted — try removing large photos or making a backup.")
+        : t("That could not be saved. Your earlier data is untouched — please try again."))
       throw err
     }
   }, [showToast])
@@ -212,7 +213,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       id,
       place,
       kind: url && kind !== 'task' ? 'link' : kind,
-      title: title || url || (file ? 'Photo' : 'Untitled'),
+      title: title || url || (file ? t('Photo') : t('Untitled')),
       url,
       tags: tags.length ? tags : undefined,
       status: 'active',
@@ -236,7 +237,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } else {
       await putItem(item)
     }
-    showToast(`Saved to ${placeInfo(place).name}`, () => removeItemRaw(id).then(() => undefined))
+    showToast(t("Saved to {name}", { name: placeInfo(place).name }), () => removeItemRaw(id).then(() => undefined))
     return item
   }, [persist, putItem, removeItemRaw])
 
@@ -283,7 +284,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await tx.done
     })
     setItems((prev) => [next, ...prev.filter((i) => i.id !== itemId)])
-    showToast('Attachment removed', async () => {
+    showToast(t("Attachment removed"), async () => {
       const tx = d.transaction(['items', 'media'], 'readwrite')
       if (m) await tx.objectStore('media').put(m)
       await tx.objectStore('items').put(cur)
@@ -304,7 +305,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const cur = find(id)
     if (!cur) return
     await putItem({ ...cur, status, updatedAt: Date.now() })
-    const msg = status === 'done' ? 'Nice — marked done' : status === 'later' ? 'Moved to Later. It will wait for you.' : 'Back on your list'
+    const msg = status === 'done' ? t('Nice — marked done') : status === 'later' ? t('Moved to Later. It will wait for you.') : t('Back on your list')
     showToast(msg, () => putItem(cur))
   }, [putItem])
 
@@ -312,7 +313,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const cur = find(id)
     if (!cur) return
     await putItem({ ...cur, place, updatedAt: Date.now() })
-    showToast(`Moved to ${placeInfo(place).name}`, () => putItem(cur))
+    showToast(t("Moved to {name}", { name: placeInfo(place).name }), () => putItem(cur))
   }, [putItem])
 
   const deleteItem = useCallback(async (id: string) => {
@@ -323,8 +324,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const removed: { item: Item; media: Media[] }[] = []
     for (const it of [cur, ...children]) { forgetPending(it.id); removed.push({ item: it, media: await removeItemRaw(it.id) }) }
     if (openItemId === id || children.some((c) => c.id === openItemId)) setOpenItemId(null)
-    const childWord = cur.kind === 'trip' ? ['journal entry', 'journal entries'] : ['saved idea', 'saved ideas']
-    showToast(children.length ? `Deleted with ${children.length} ${children.length === 1 ? childWord[0] : childWord[1]}` : 'Deleted', async () => {
+    const n = children.length
+    const msg = !n ? t('Deleted') : cur.kind === 'trip' ? tn(n, 'Deleted with {n} journal entry', 'Deleted with {n} journal entries') : tn(n, 'Deleted with {n} saved idea', 'Deleted with {n} saved ideas')
+    showToast(msg, async () => {
       const d = await db()
       for (const r of removed) {
         for (const m of r.media) await d.put('media', m)

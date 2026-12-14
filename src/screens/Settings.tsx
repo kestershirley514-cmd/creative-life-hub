@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { PageHeader } from '../components/AppShell'
@@ -51,43 +52,45 @@ export function Settings() {
   const set = <K extends keyof S>(k: K) => (v: S[K]) => updateSettings({ [k]: v } as Partial<S>)
   return (
     <div className="stack">
-      <PageHeader title="Settings" />
+      <PageHeader title={t("Settings")} />
 
-      <Group title="You">
+      <Group title={t("You")}>
         <label className="setting">
-          <span className="grow"><span className="row-title">Your name</span><span className="row-meta">Used only for the greeting</span></span>
-          <input className="input narrow" value={s.name} onChange={(e) => set('name')(e.target.value)} placeholder="Optional" />
+          <span className="grow"><span className="row-title">{t("Your name")}</span><span className="row-meta">{t("Used only for the greeting")}</span></span>
+          <input className="input narrow" value={s.name} onChange={(e) => set('name')(e.target.value)} placeholder={t("Optional")} />
         </label>
       </Group>
 
-      <Group title="Calm">
-        <Toggle label="Focus mode" hint="Home shows only the next step and today's 3. Hides the menu bar." checked={s.focus} onChange={set('focus')} />
-        <Toggle label="Quiet mode" hint="Hides counts and optional cards." checked={s.quiet} onChange={set('quiet')} />
-        <Toggle label="Show 'Coming up'" hint="Your next trip on Home. Off by default." checked={s.showUpcoming} onChange={set('showUpcoming')} />
+      <Group title={t("Calm")}>
+        <Toggle label={t("Focus mode")} hint={t("Home shows only the next step and today's 3. Hides the menu bar.")} checked={s.focus} onChange={set('focus')} />
+        <Toggle label={t("Quiet mode")} hint={t("Hides counts and optional cards.")} checked={s.quiet} onChange={set('quiet')} />
+        <Toggle label={t("Show 'Coming up'")} hint={t("Your next trip on Home. Off by default.")} checked={s.showUpcoming} onChange={set('showUpcoming')} />
       </Group>
 
-      <Group title="Look & feel">
-        <Choice label="Text size" value={s.textSize} onChange={set('textSize')} options={[['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL']]} />
-        <Choice label="Spacing" value={s.density} onChange={set('density')} options={[['comfortable', 'Roomy'], ['compact', 'Compact']]} />
-        <Choice label="Motion" value={s.motion} onChange={set('motion')} options={[['system', 'Device'], ['reduced', 'Minimal'], ['full', 'Normal']]} />
-        <Choice label="Theme" value={s.theme} onChange={set('theme')} options={[['system', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} />
+      <Group title={t("Look & feel")}>
+        <Choice label={t("Text size")} value={s.textSize} onChange={set('textSize')} options={[['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL']]} />
+        <Choice label={t("Spacing")} value={s.density} onChange={set('density')} options={[['comfortable', t('Roomy')], ['compact', t('Compact')]]} />
+        <Choice label={t("Motion")} value={s.motion} onChange={set('motion')} options={[['system', t('Device')], ['reduced', t('Minimal')], ['full', t('Normal')]]} />
+        <Choice label={t("Theme")} value={s.theme} onChange={set('theme')} options={[['system', t('Device')], ['light', t('Light')], ['dark', t('Dark')]]}
+        />
+        <Choice label={t('Language')} value={s.language} onChange={set('language')} options={[['auto', t('Device')], ['nl', 'Nederlands'], ['en', 'English']]} />
       </Group>
 
-      <Group title="Sounds & reminders">
-        <Toggle label="Sounds" hint="Off by default" checked={s.sounds} onChange={set('sounds')} />
-        <Toggle label="Reminders" hint="Off by default. Nothing will nag you." checked={s.notifications} onChange={set('notifications')} />
+      <Group title={t("Sounds & reminders")}>
+        <Toggle label={t("Sounds")} hint={t("Off by default")} checked={s.sounds} onChange={set('sounds')} />
+        <Toggle label={t("Reminders")} hint={t("Off by default. Nothing will nag you.")} checked={s.notifications} onChange={set('notifications')} />
       </Group>
 
-      <Group title="Your data">
+      <Group title={t("Your data")}>
         <a className="setting link-setting" href="#/data">
           <span className="grow">
-            <span className="row-title">Backup, restore &amp; storage</span>
-            <span className="row-meta">Stored only on this device. {last ? `Last backup ${last}.` : 'No backup yet.'}</span>
+            <span className="row-title">{t("Backup, restore & storage")}</span>
+            <span className="row-meta">{t("Stored only on this device.")} {last ? t("Last backup {last}.", { last }) : t("No backup yet.")}</span>
           </span>
           <Icon name="chevron" size={18} />
         </a>
-        <Toggle label="Backup reminder on Home" hint="One quiet line when a backup would be wise" checked={s.backupNudge} onChange={set('backupNudge')} />
-        <Toggle label="Keep full-size photos" hint="Off: photos are stored at high screen quality (2048 px), using far less space. On: originals are kept." checked={s.keepOriginals} onChange={set('keepOriginals')} />
+        <Toggle label={t("Backup reminder on Home")} hint={t("One quiet line when a backup would be wise")} checked={s.backupNudge} onChange={set('backupNudge')} />
+        <Toggle label={t("Keep full-size photos")} hint={t("Off: photos are stored at high screen quality (2048 px), using far less space. On: originals are kept.")} checked={s.keepOriginals} onChange={set('keepOriginals')} />
       </Group>
 
       <AiSettings />
@@ -104,37 +107,37 @@ function AiSettings() {
   useEffect(() => { if (location.hash.endsWith('#ai')) ref.current?.scrollIntoView({ block: 'start' }) }, [])
   return (
     <section className="group" id="ai" aria-labelledby="ai-h" ref={ref}>
-      <h2 className="label" id="ai-h">Personal AI</h2>
-      <Toggle label="Use Personal AI" hint="Off by default. It only runs when you press a button, and shows you everything before it goes out."
+      <h2 className="label" id="ai-h">{t("Personal AI")}</h2>
+      <Toggle label={t("Use Personal AI")} hint={t("Off by default. It only runs when you press a button, and shows you everything before it goes out.")}
         checked={s.aiEnabled} onChange={(v) => updateSettings({ aiEnabled: v })} />
       {s.aiEnabled && (
         <>
-          <Choice label="How it works" value={s.aiProvider} onChange={(v) => updateSettings({ aiProvider: v })}
-            options={[['copy', 'Copy & paste'], ['claude', 'Claude (own key)']]} />
+          <Choice label={t("How it works")} value={s.aiProvider} onChange={(v) => updateSettings({ aiProvider: v })}
+            options={[['copy', t('Copy & paste')], ['claude', t('Claude (own key)')]]} />
           <p className="setting-note muted small">
             {s.aiProvider === 'copy'
-              ? 'Nothing is sent anywhere. The app prepares the text; you paste it into an AI chat you already use. Free and fully private.'
-              : 'Sends only what you pick, after you confirm, straight from this device to Anthropic. Needs your own Anthropic API key (from console.anthropic.com), which may cost a little per use.'}
+              ? t("Nothing is sent anywhere. The app prepares the text; you paste it into an AI chat you already use. Free and fully private.")
+              : t("Sends only what you pick, after you confirm, straight from this device to Anthropic. Needs your own Anthropic API key (from console.anthropic.com), which may cost a little per use.")}
           </p>
           {s.aiProvider === 'claude' && (
             <>
               {hasKey ? (
                 <div className="setting">
-                  <span className="grow"><span className="row-title">API key saved on this device</span>
-                    <span className="row-meta">Never included in backups. Only sent to Anthropic.</span></span>
-                  <button className="btn" onClick={() => { aiKey.forget(); setHasKey(false); showToast('Key removed from this device') }}>Forget key</button>
+                  <span className="grow"><span className="row-title">{t("API key saved on this device")}</span>
+                    <span className="row-meta">{t("Never included in backups. Only sent to Anthropic.")}</span></span>
+                  <button className="btn" onClick={() => { aiKey.forget(); setHasKey(false); showToast(t("Key removed from this device")) }}>{t("Forget key")}</button>
                 </div>
               ) : (
-                <form className="setting stack-sm" onSubmit={(e) => { e.preventDefault(); if (!key.trim()) return; aiKey.set(key); setKey(''); setHasKey(true); showToast('Key saved on this device') }}>
-                  <label className="field full-w"><span>Your Anthropic API key</span>
-                    <input className="input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} />
+                <form className="setting stack-sm" onSubmit={(e) => { e.preventDefault(); if (!key.trim()) return; aiKey.set(key); setKey(''); setHasKey(true); showToast(t("Key saved on this device")) }}>
+                  <label className="field full-w"><span>{t("Your Anthropic API key")}</span>
+                    <input className="input" type="password" autoComplete="off" spellCheck={false} placeholder={t("sk-ant-…")} value={key} onChange={(e) => setKey(e.target.value)} />
                   </label>
-                  <span className="row-meta">Stored only in this browser, not in backups. Anyone using this device and browser could use it.</span>
-                  <button className="btn" type="submit" disabled={!key.trim()}>Save key</button>
+                  <span className="row-meta">{t("Stored only in this browser, not in backups. Anyone using this device and browser could use it.")}</span>
+                  <button className="btn" type="submit" disabled={!key.trim()}>{t("Save key")}</button>
                 </form>
               )}
               <label className="setting">
-                <span className="grow"><span className="row-title">Model</span></span>
+                <span className="grow"><span className="row-title">{t("Model")}</span></span>
                 <select className="input narrow" value={s.aiModel} onChange={(e) => updateSettings({ aiModel: e.target.value as S['aiModel'] })}>
                   {AI_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
                 </select>
@@ -142,7 +145,7 @@ function AiSettings() {
             </>
           )}
           <a className="setting link-setting" href="#/modules/ai">
-            <span className="grow"><span className="row-title">Open Personal AI</span></span>
+            <span className="grow"><span className="row-title">{t("Open Personal AI")}</span></span>
             <Icon name="chevron" size={18} />
           </a>
         </>

@@ -160,6 +160,8 @@ export interface Settings {
   /** 'copy' = build the text and copy it (nothing is sent); 'claude' = send to Anthropic with the person's own key. */
   aiProvider: AiProvider
   aiModel: AiModel
+  /** Interface language: 'auto' follows the device. */
+  language: 'auto' | 'en' | 'nl'
 }
 
 export type AiProvider = 'copy' | 'claude'
@@ -181,4 +183,5 @@ export const DEFAULT_SETTINGS: Settings = {
   aiEnabled: false,
   aiProvider: 'copy',
   aiModel: 'claude-opus-5-5',
+  language: 'auto',
 }

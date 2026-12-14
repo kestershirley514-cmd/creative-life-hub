@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n'
 import { useState } from 'react'
 import { useStore } from '../state/store'
 import { todayKey } from '../data/db'
@@ -11,7 +12,7 @@ import { useOpenAnywhere } from '../state/nav'
 
 function greeting(name: string) {
   const h = new Date().getHours()
-  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+  const part = h < 12 ? t('Good morning') : h < 18 ? t('Good afternoon') : t('Good evening')
   return name ? `${part}, ${name}` : part
 }
 
@@ -31,13 +32,13 @@ export function Home() {
   let next: { text: string; action?: () => void; cta?: string }
   if (firstOpen) {
     const step = firstOpen.steps?.find((s) => !s.done)
-    next = { text: step ? `${step.text} — for “${firstOpen.title}”` : firstOpen.title, action: () => openItem(firstOpen.id), cta: 'Open' }
-  } else if (todays.every((t) => !t)) {
-    next = { text: 'Pick one thing that would make today feel good.' }
-  } else if (todays.filter(Boolean).every((t) => t!.status === 'done')) {
-    next = { text: 'Your priorities are done. Rest is allowed. 🌿' }
+    next = { text: step ? t('{step} — for “{title}”', { step: step.text, title: firstOpen.title }) : firstOpen.title, action: () => openItem(firstOpen.id), get cta() { return t("Open") } }
+  } else if (todays.every((tk) => !tk)) {
+    next = { text: t('Pick one thing that would make today feel good.') }
+  } else if (todays.filter(Boolean).every((tk) => tk!.status === 'done')) {
+    next = { text: t('Your priorities are done. Rest is allowed. 🌿') }
   } else {
-    next = { text: 'Nothing pressing. Capture a thought whenever you like.', action: () => openCapture(), cta: 'Capture' }
+    next = { text: t('Nothing pressing. Capture a thought whenever you like.'), action: () => openCapture(), get cta() { return t("Capture") } }
   }
 
   const calm = settings.focus || settings.quiet
@@ -53,38 +54,38 @@ export function Home() {
   return (
     <div className="stack">
       <header className="hello">
-        <p className="muted">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <p className="muted">{new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>{greeting(settings.name)}</h1>
       </header>
 
       <section className="card next" aria-labelledby="next-h">
-        <h2 id="next-h" className="label">Next step</h2>
+        <h2 id="next-h" className="label">{t("Next step")}</h2>
         <p className="next-text">{next.text}</p>
         {next.action && <button className="btn primary" onClick={next.action}>{next.cta}</button>}
       </section>
 
       <section aria-labelledby="today-h">
         <div className="section-head">
-          <h2 id="today-h">Today</h2>
-          <span className="muted small">up to 3 things</span>
+          <h2 id="today-h">{t("Today")}</h2>
+          <span className="muted small">{t("up to 3 things")}</span>
         </div>
         <ol className="today">
           {todays.map((it, i) => it && <PrioritySlot key={it.id} index={i} item={it} />)}
-          {todays.findIndex((t) => !t) !== -1 && (
-            <PrioritySlot key={`empty-${todays.findIndex((t) => !t)}`} index={todays.findIndex((t) => !t)} />
+          {todays.findIndex((tk) => !tk) !== -1 && (
+            <PrioritySlot key={`empty-${todays.findIndex((tk) => !tk)}`} index={todays.findIndex((tk) => !tk)} />
           )}
         </ol>
         {yesterdayLeftovers.length > 0 && slots.includes(null) && (
           <div className="soft-note">
-            <span>{yesterdayLeftovers.length === 1 ? 'One thing' : `${yesterdayLeftovers.length} things`} from yesterday could come along — only if you want.</span>
-            <button className="btn-link" onClick={bringOverLeftovers}>Bring over</button>
+            <span>{yesterdayLeftovers.length === 1 ? t("One thing") : t("{length} things", { length: yesterdayLeftovers.length })} {t("from yesterday could come along — only if you want.")}</span>
+            <button className="btn-link" onClick={bringOverLeftovers}>{t("Bring over")}</button>
           </div>
         )}
       </section>
 
       {!calm && continueItem && (
         <section aria-labelledby="cont-h">
-          <h2 id="cont-h" className="label">Continue where you left off</h2>
+          <h2 id="cont-h" className="label">{t("Continue where you left off")}</h2>
           <button className="card link-card" onClick={() => openAnywhere(continueItem)}>
             <span className="dot" style={{ background: placeInfo(continueItem.place).hue }} aria-hidden="true" />
             <span className="grow">
@@ -97,21 +98,21 @@ export function Home() {
       )}
 
       {!settings.focus && (
-        <nav className="quiet-links" aria-label="Collections">
+        <nav className="quiet-links" aria-label={t("Collections")}>
           <a href="#/inbox" className="quiet-link">
-            <span>📥 Inbox</span>
-            {!settings.quiet && <span className="muted">{inbox.length ? `${inbox.length} to sort, whenever` : 'empty'}</span>}
+            <span>{t("📥 Inbox")}</span>
+            {!settings.quiet && <span className="muted">{inbox.length ? t("{length} to sort, whenever", { length: inbox.length }) : t("empty")}</span>}
             <Icon name="chevron" size={18} />
           </a>
           <a href="#/later" className="quiet-link">
-            <span>🅿️ Parking lot</span>
-            {!settings.quiet && <span className="muted">{later.length ? `${later.length} waiting calmly` : 'empty'}</span>}
+            <span>{t("🅿️ Parking lot")}</span>
+            {!settings.quiet && <span className="muted">{later.length ? t("{length} waiting calmly", { length: later.length }) : t("empty")}</span>}
             <Icon name="chevron" size={18} />
           </a>
           {needsBackup && (
             <a href="#/data" className="quiet-link">
-              <span>💾 Backup</span>
-              <span className="muted">{lastBackup ? `last one ${relativeDays(lastBackup)}` : 'not made yet'}</span>
+              <span>{t("💾 Backup")}</span>
+              <span className="muted">{lastBackup ? t("last one {v1}", { v1: relativeDays(lastBackup) ?? '' }) : t("not made yet")}</span>
               <Icon name="chevron" size={18} />
             </a>
           )}
@@ -120,7 +121,7 @@ export function Home() {
 
       {settings.showUpcoming && !calm && (
         <section aria-labelledby="up-h">
-          <h2 id="up-h" className="label">Coming up</h2>
+          <h2 id="up-h" className="label">{t("Coming up")}</h2>
           {nextTrip ? (
             <a className="card link-card" href={`#/modules/travel/trips/${nextTrip.id}`}>
               <span aria-hidden="true">🧳</span>
@@ -130,7 +131,7 @@ export function Home() {
               </span>
               <Icon name="chevron" />
             </a>
-          ) : <p className="muted small">Nothing planned — enjoy the space.</p>}
+          ) : <p className="muted small">{t("Nothing planned — enjoy the space.")}</p>}
         </section>
       )}
     </div>
@@ -147,10 +148,10 @@ function PrioritySlot({ index, item }: { index: number; item?: Item }) {
     const done = item.status === 'done'
     return (
       <li className={`slot filled${done ? ' is-done' : ''}`}>
-        <button className={`check${done ? ' on' : ''}`} aria-label={done ? `Mark “${item.title}” not done` : `Mark “${item.title}” done`}
+        <button className={`check${done ? ' on' : ''}`} aria-label={done ? t("Mark “{title}” not done", { title: item.title }) : t("Mark “{title}” done", { title: item.title })}
           onClick={() => setStatus(item.id, done ? 'active' : 'done')}>{done ? '✓' : ''}</button>
         <button className="slot-title" onClick={() => openItem(item.id)}>{item.title}</button>
-        <button className="icon-btn small" aria-label={`Remove “${item.title}” from today`} title="Not today"
+        <button className="icon-btn small" aria-label={t("Remove “{title}” from today", { title: item.title })} title={t("Not today")}
           onClick={() => setSlot(index, null)}>×</button>
       </li>
     )
@@ -166,15 +167,15 @@ function PrioritySlot({ index, item }: { index: number; item?: Item }) {
           await addPriorityText(index, text)
           setText(''); setEditing(false)
         }}>
-          <input autoFocus className="input" placeholder="One thing for today" value={text}
-            onChange={(e) => setText(e.target.value)} aria-label={`Priority ${index + 1}`}
+          <input autoFocus className="input" placeholder={t("One thing for today")} value={text}
+            onChange={(e) => setText(e.target.value)} aria-label={t("Priority {v1}", { v1: index + 1 })}
             onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} />
-          <button className="btn primary" type="submit" disabled={!text.trim()}>Add</button>
+          <button className="btn primary" type="submit" disabled={!text.trim()}>{t("Add")}</button>
         </form>
         {candidates.length > 0 && (
           <>
             <button className="disclosure" aria-expanded={picking} onClick={() => setPicking(!picking)}>
-              …or pick something you saved <span aria-hidden="true">{picking ? '▴' : '▾'}</span>
+              {t("…or pick something you saved")} <span aria-hidden="true">{picking ? '▴' : '▾'}</span>
             </button>
             {picking && (
               <ul className="pick">
@@ -185,7 +186,7 @@ function PrioritySlot({ index, item }: { index: number; item?: Item }) {
             )}
           </>
         )}
-        <button className="btn-link muted" onClick={() => setEditing(false)}>Cancel</button>
+        <button className="btn-link muted" onClick={() => setEditing(false)}>{t("Cancel")}</button>
       </li>
     )
   }
@@ -193,7 +194,7 @@ function PrioritySlot({ index, item }: { index: number; item?: Item }) {
   return (
     <li className="slot empty-slot">
       <button className="slot-add" onClick={() => setEditing(true)}>
-        <span className="plus" aria-hidden="true">+</span> Add something for today
+        <span className="plus" aria-hidden="true">+</span> {t("Add something for today")}
       </button>
     </li>
   )

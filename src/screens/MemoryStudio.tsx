@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n'
 import { useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { PageHeader } from '../components/AppShell'
@@ -13,14 +14,14 @@ const imageIds = (i: Item) => i.mediaIds ?? []
 
 function fmtDate(d: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) {
   const [y, m, day] = d.split('-').map(Number)
-  return new Date(y, m - 1, day).toLocaleDateString(undefined, opts)
+  return new Date(y, m - 1, day).toLocaleDateString(locale(), opts)
 }
 
 /** Creates a memory from chosen photos (date taken from the photos when possible) and opens it. */
 function useNewMemory() {
   const { createItem, attachFiles, updateItem, openItem } = useStore()
   return async (files: File[], albumId?: string) => {
-    const it = await createItem({ place: 'memory', kind: 'memory', title: 'New memory', date: todayKey(), albumId })
+    const it = await createItem({ place: 'memory', kind: 'memory', title: t('New memory'), date: todayKey(), albumId })
     if (files.length) {
       const { dates } = await attachFiles(it.id, files)
       const fallback = files.map((f) => f.lastModified).filter(Boolean).sort()[0]
@@ -37,11 +38,11 @@ function NewMemoryButtons({ albumId }: { albumId?: string }) {
   return (
     <div className="row-flex">
       <label className="btn primary">
-        <Icon name="camera" size={18} /> New memory with photos
+        <Icon name="camera" size={18} /> {t("New memory with photos")}
         <input ref={input} type="file" accept="image/*" multiple className="sr-only"
           onChange={async (e) => { const f = [...(e.target.files ?? [])]; if (input.current) input.current.value = ''; if (f.length) await newMemory(f, albumId) }} />
       </label>
-      <button className="btn-link" onClick={() => newMemory([], albumId)}>or just write one</button>
+      <button className="btn-link" onClick={() => newMemory([], albumId)}>{t("or just write one")}</button>
     </div>
   )
 }
@@ -58,7 +59,7 @@ export function MemoryCard({ item, showAlbum }: { item: Item; showAlbum?: boolea
           {fmtDate(memoryDate(item))}{item.location && ` · ${item.location}`}{album && ` · ${album.title}`}
         </span>
         {item.notes && <span className="excerpt">{item.notes}</span>}
-        {item.tags?.length ? <span className="row-meta">{item.tags.map((t) => '#' + t).join(' ')}</span> : null}
+        {item.tags?.length ? <span className="row-meta">{item.tags.map((tk) => '#' + tk).join(' ')}</span> : null}
       </button>
     </article>
   )
@@ -86,7 +87,7 @@ export function Timeline({ memories, empty }: { memories: Item[]; empty: React.R
         </section>
       ))}
       {sorted.length > limit && (
-        <button className="btn ghost full" onClick={() => setLimit(limit + 10)}>Show earlier memories</button>
+        <button className="btn ghost full" onClick={() => setLimit(limit + 10)}>{t("Show earlier memories")}</button>
       )}
     </div>
   )
@@ -101,9 +102,9 @@ function OnThisDay({ memories }: { memories: Item[] }) {
   const years = Number(today.slice(0, 4)) - Number(memoryDate(m).slice(0, 4))
   return (
     <section className="card on-this-day" aria-labelledby="otd-h">
-      <h2 id="otd-h" className="label">On this day · {years === 1 ? '1 year ago' : `${years} years ago`}</h2>
+      <h2 id="otd-h" className="label">{t("On this day ·")} {years === 1 ? t("1 year ago") : t("{years} years ago", { years })}</h2>
       <MemoryCard item={m} />
-      {hits.length > 1 && <p className="muted small">and {hits.length - 1} more from this day</p>}
+      {hits.length > 1 && <p className="muted small">{t("and")} {hits.length - 1} {t("more from this day")}</p>}
     </section>
   )
 }
@@ -116,7 +117,7 @@ function AlbumCover({ album, memories }: { album: Item; memories: Item[] }) {
     <a className="album-card" href={`#/modules/memory/albums/${album.id}`}>
       <span className="album-cover">{cover && m ? <img src={m.url} alt="" /> : <span aria-hidden="true">📷</span>}</span>
       <span className="row-title">{album.title}</span>
-      <span className="row-meta">{inAlbum.length === 1 ? '1 memory' : `${inAlbum.length} memories`}</span>
+      <span className="row-meta">{inAlbum.length === 1 ? t("1 memory") : t("{length} memories", { length: inAlbum.length })}</span>
     </a>
   )
 }
@@ -131,15 +132,15 @@ export function MemoryStudio() {
   const all = items.filter((i) => i.place === 'memory' && i.status !== 'done')
   const memories = all.filter((i) => !isAlbum(i))
   const albums = all.filter(isAlbum).sort((a, b) => a.title.localeCompare(b.title))
-  const pick = (t: 'timeline' | 'albums') => { setTab(t); sessionStorage.setItem(TAB_KEY, t) }
+  const pick = (tk: 'timeline' | 'albums') => { setTab(tk); sessionStorage.setItem(TAB_KEY, tk) }
 
   return (
     <div className="stack">
-      <PageHeader title="📷 Memory Studio" back="#/modules" />
-      <div className="segmented wide" role="tablist" aria-label="View">
-        {(['timeline', 'albums'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => pick(t)}>
-            {t === 'timeline' ? 'Timeline' : `Albums${albums.length ? ` (${albums.length})` : ''}`}
+      <PageHeader title={t("📷 Memory Studio")} back="#/modules" />
+      <div className="segmented wide" role="tablist" aria-label={t("View")}>
+        {(['timeline', 'albums'] as const).map((tk) => (
+          <button key={tk} role="tab" aria-selected={tab === tk} className={tab === tk ? 'on' : ''} onClick={() => pick(tk)}>
+            {tk === 'timeline' ? t("Timeline") : t("Albums{v1}", { v1: albums.length ? ` (${albums.length})` : '' })}
           </button>
         ))}
       </div>
@@ -150,8 +151,8 @@ export function MemoryStudio() {
           {!settings.quiet && !settings.focus && <OnThisDay memories={memories} />}
           <Timeline memories={memories} empty={
             <>
-              <p>No memories yet. Start with one photo you love — a story can come later.</p>
-              <p className="small">Everything stays private on this device.</p>
+              <p>{t("No memories yet. Start with one photo you love — a story can come later.")}</p>
+              <p className="small">{t("Everything stays private on this device.")}</p>
             </>
           } />
         </>
@@ -164,17 +165,17 @@ export function MemoryStudio() {
               await createItem({ place: 'memory', kind: 'album', title: albumName.trim() })
               setAlbumName(''); setNaming(false)
             }}>
-              <input autoFocus className="input" placeholder="Album name, e.g. Summer in Sicily" aria-label="Album name"
+              <input autoFocus className="input" placeholder={t("Album name, e.g. Summer in Sicily")} aria-label={t("Album name")}
                 value={albumName} onChange={(e) => setAlbumName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setNaming(false) }} />
-              <button className="btn primary" type="submit" disabled={!albumName.trim()}>Create</button>
+              <button className="btn primary" type="submit" disabled={!albumName.trim()}>{t("Create")}</button>
             </form>
           ) : (
-            <button className="btn primary" onClick={() => setNaming(true)}><Icon name="plus" size={18} /> New album</button>
+            <button className="btn primary" onClick={() => setNaming(true)}><Icon name="plus" size={18} /> {t("New album")}</button>
           )}
           {albums.length ? (
             <div className="album-grid">{albums.map((a) => <AlbumCover key={a.id} album={a} memories={memories} />)}</div>
           ) : (
-            <div className="empty"><p>No albums yet. Albums are optional — the timeline works fine without them.</p></div>
+            <div className="empty"><p>{t("No albums yet. Albums are optional — the timeline works fine without them.")}</p></div>
           )}
         </>
       )}
@@ -189,8 +190,8 @@ export function AlbumView({ id }: { id: string }) {
   if (!album) {
     return (
       <div className="stack">
-        <PageHeader title="Album" back="#/modules/memory" />
-        <div className="empty"><p>This album isn't here anymore. Its memories are still in your timeline.</p></div>
+        <PageHeader title={t("Album")} back="#/modules/memory" />
+        <div className="empty"><p>{t("This album isn't here anymore. Its memories are still in your timeline.")}</p></div>
       </div>
     )
   }
@@ -201,28 +202,28 @@ export function AlbumView({ id }: { id: string }) {
   return (
     <div className="stack">
       <PageHeader title={album.title} back="#/modules/memory">
-        <button className="btn-link" onClick={() => openItem(album.id)}>Edit</button>
+        <button className="btn-link" onClick={() => openItem(album.id)}>{t("Edit")}</button>
       </PageHeader>
       {album.notes && <p className="muted">{album.notes}</p>}
       <NewMemoryButtons albumId={album.id} />
       {loose.length > 0 && (
         <>
           <button className="disclosure" aria-expanded={addOpen} onClick={() => setAddOpen(!addOpen)}>
-            Add memories you already have <span aria-hidden="true">{addOpen ? '▴' : '▾'}</span>
+            {t("Add memories you already have")} <span aria-hidden="true">{addOpen ? '▴' : '▾'}</span>
           </button>
           {addOpen && (
             <ul className="list">
               {loose.map((m) => (
                 <li key={m.id} className="row">
                   <span className="row-main static"><span className="row-text"><span className="row-title">{m.title}</span><span className="row-meta">{fmtDate(memoryDate(m))}</span></span></span>
-                  <button className="btn" onClick={async () => { await updateItem(m.id, { albumId: album.id }); showToast(`Added to ${album.title}`) }}>Add</button>
+                  <button className="btn" onClick={async () => { await updateItem(m.id, { albumId: album.id }); showToast(t("Added to {title}", { title: album.title })) }}>{t("Add")}</button>
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
-      <Timeline memories={inAlbum} empty={<p>This album is empty. Add a new memory, or one you already have.</p>} />
+      <Timeline memories={inAlbum} empty={<p>{t("This album is empty. Add a new memory, or one you already have.")}</p>} />
     </div>
   )
 }

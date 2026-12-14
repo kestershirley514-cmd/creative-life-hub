@@ -1,28 +1,28 @@
 /* ===== Creative Life Hub — calm design system ===== */
 :root {
-  /* Base: warm, soft, muted */
-  --bg: #F7F1E9;
-  --surface: #FFFCF8;
-  --surface-2: #F0E8DD;
-  --line: #E4D9CB;
-  --text: #2B2622;          /* ~13:1 on --bg */
-  --text-muted: #5F564D;    /* ~6.6:1 on --bg */
-  --accent: #A9532F;        /* terracotta, white text ~5.3:1 */
-  --accent-soft: #F3DED2;
-  --danger: #9A3B2E;
-  --focus: #2F6F8F;
-  --ok: #4C7A55;
+  /* Base: "Ease" palette — sage, lilac, blush, mauve */
+  --bg: #F8F2F4;            /* soft blush */
+  --surface: #FFFBFC;
+  --surface-2: #F0E5EA;
+  --line: #E4D5DC;
+  --text: #2B2427;          /* ~13.7:1 on --bg */
+  --text-muted: #5E5258;    /* ~6.7:1 on --bg */
+  --accent: #56705A;        /* deep sage, white text ~5.4:1 */
+  --accent-soft: #E3EBE2;   /* light sage */
+  --danger: #8C3A3A;
+  --focus: #7A5566;         /* mauve, ~5.7:1 on --bg */
+  --ok: #4F6B54;
 
   /* Small, muted module accents (details only) */
-  --hue-lavender: #B7A6D6;
-  --hue-rose: #E2A9A4;
-  --hue-sky: #9EC3DB;
-  --hue-sand: #D9C29A;
-  --hue-terracotta: #DB9474;
-  --hue-sage: #A9C3A0;
-  --hue-plum: #C59BB8;
-  --hue-moss: #9DB58A;
-  --hue-slate: #A9B3BD;
+  --hue-lavender: #D9C9D4;  /* lilac */
+  --hue-rose: #EDD5DC;      /* blush */
+  --hue-sky: #B9C8BF;       /* misty sage */
+  --hue-sand: #DCCFCB;      /* pale mauve */
+  --hue-terracotta: #BFADAD;/* mauve */
+  --hue-sage: #A0B4A0;      /* sage */
+  --hue-plum: #CDAFBF;      /* dusty plum */
+  --hue-moss: #8FA690;      /* deeper sage */
+  --hue-slate: #B5A5AC;     /* grey mauve */
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -30,7 +30,7 @@
   --pad: 18px;
   --tap: 48px;
   --fs: 17px;
-  --shadow: 0 1px 2px rgb(60 40 20 / .06), 0 4px 14px rgb(60 40 20 / .05);
+  --shadow: 0 1px 2px rgb(60 35 45 / .06), 0 4px 14px rgb(60 35 45 / .05);
   --ease: 180ms ease;
 
   color-scheme: light;
@@ -44,20 +44,20 @@
 
 /* Dark palette (explicit or via system) */
 :root[data-theme="dark"] {
-  --bg: #23201D; --surface: #2C2825; --surface-2: #36312D; --line: #453F39;
-  --text: #F2ECE4; --text-muted: #C2B8AC; --accent: #E59A75; --accent-soft: #4A3428; --danger: #F0A090;
-  --focus: #8CC4E0; --shadow: none; color-scheme: dark;
+  --bg: #221E20; --surface: #2C2729; --surface-2: #363033; --line: #473E42;
+  --text: #F3ECEF; --text-muted: #C6B9BF; --accent: #A9C3AA; --accent-soft: #33403A; --danger: #F0A0A0;
+  --focus: #D9B8CC; --shadow: none; color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"], :root:not([data-theme]) {
-    --bg: #23201D; --surface: #2C2825; --surface-2: #36312D; --line: #453F39;
-    --text: #F2ECE4; --text-muted: #C2B8AC; --accent: #E59A75; --accent-soft: #4A3428; --danger: #F0A090;
-    --focus: #8CC4E0; --shadow: none; color-scheme: dark;
+    --bg: #221E20; --surface: #2C2729; --surface-2: #363033; --line: #473E42;
+    --text: #F3ECEF; --text-muted: #C6B9BF; --accent: #A9C3AA; --accent-soft: #33403A; --danger: #F0A0A0;
+    --focus: #D9B8CC; --shadow: none; color-scheme: dark;
   }
 }
-:root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .fab { color: #23201D; }
+:root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .fab { color: #221E20; }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .btn.primary, :root[data-theme="system"] .fab { color: #23201D; }
+  :root[data-theme="system"] .btn.primary, :root[data-theme="system"] .fab { color: #221E20; }
 }
 
 /* Text size & density */
@@ -226,7 +226,7 @@ textarea.input { line-height: 1.45; }
 .setting.choice { flex-direction: column; align-items: stretch; gap: 10px; }
 .setting.choice legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; }
 .segmented { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; clear: both; }
-.segmented label { flex: 1; text-align: center; padding: 8px 6px; border-radius: 999px; cursor: pointer; font-size: .9rem; min-height: 40px; display: grid; place-items: center; }
+.segmented label { flex: 1; text-align: center; padding: 8px 6px; border-radius: 999px; cursor: pointer; font-size: .9rem; min-height: 40px; display: grid; place-items: center; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .segmented label.on { background: var(--surface); font-weight: 600; box-shadow: var(--shadow); }
 .segmented label:has(:focus-visible) { outline: 3px solid var(--focus); }
 .switch { appearance: none; width: 50px; height: 30px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background var(--ease); }

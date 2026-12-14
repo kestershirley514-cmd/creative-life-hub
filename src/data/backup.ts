@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { forgetPending } from './journal'
 import { db, todayKey } from './db'
 import type { DayPlan, Item, Media, Settings } from './types'
@@ -82,20 +83,20 @@ export async function downloadBackup(prefix = 'life-hub-backup') {
 export class BackupError extends Error {}
 
 function validate(raw: unknown): BackupFile {
-  if (!raw || typeof raw !== 'object') throw new BackupError('This file is not a Life Hub backup.')
+  if (!raw || typeof raw !== 'object') throw new BackupError(t('This file is not a Life Hub backup.'))
   const f = raw as Partial<BackupFile>
-  if (f.app !== BACKUP_APP) throw new BackupError('This file is not a Life Hub backup.')
+  if (f.app !== BACKUP_APP) throw new BackupError(t('This file is not a Life Hub backup.'))
   if (typeof f.version !== 'number' || f.version > BACKUP_VERSION)
-    throw new BackupError('This backup was made by a newer version of the app. Please update the app first.')
+    throw new BackupError(t('This backup was made by a newer version of the app. Please update the app first.'))
   if (!Array.isArray(f.items) || !Array.isArray(f.media) || !Array.isArray(f.days))
-    throw new BackupError('This backup looks damaged or incomplete. Nothing was changed.')
+    throw new BackupError(t('This backup looks damaged or incomplete. Nothing was changed.'))
   for (const i of f.items) {
     if (!i || typeof i.id !== 'string' || typeof i.title !== 'string' || typeof i.place !== 'string')
-      throw new BackupError('This backup contains an item it cannot read. Nothing was changed.')
+      throw new BackupError(t('This backup contains an item it cannot read. Nothing was changed.'))
   }
   for (const m of f.media) {
     if (!m || typeof m.id !== 'string' || typeof m.data !== 'string')
-      throw new BackupError('This backup contains a photo it cannot read. Nothing was changed.')
+      throw new BackupError(t('This backup contains a photo it cannot read. Nothing was changed.'))
   }
   return f as BackupFile
 }
@@ -106,7 +107,7 @@ export async function previewBackup(file: File): Promise<BackupPreview> {
   try {
     parsed = JSON.parse(await file.text())
   } catch {
-    throw new BackupError('This file could not be read. Is it a Life Hub backup (.json)?')
+    throw new BackupError(t('This file could not be read. Is it a Life Hub backup (.json)?'))
   }
   const f = validate(parsed)
   const existing = new Map((await (await db()).getAll('items')).map((i) => [i.id, i]))

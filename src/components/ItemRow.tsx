@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState, type ReactNode } from 'react'
 import type { Item } from '../data/types'
 import { placeInfo } from '../data/modules'
@@ -22,7 +23,7 @@ export function ItemRow({ item, showPlace = false }: { item: Item; showPlace?: b
       {item.kind === 'task' && (
         <button
           className={`check${done ? ' on' : ''}`}
-          aria-label={done ? `Mark “${item.title}” not done` : `Mark “${item.title}” done`}
+          aria-label={done ? t("Mark “{title}” not done", { title: item.title }) : t("Mark “{title}” done", { title: item.title })}
           onClick={() => setStatus(item.id, done ? 'active' : 'done')}
         >{done ? '✓' : ''}</button>
       )}
@@ -31,10 +32,10 @@ export function ItemRow({ item, showPlace = false }: { item: Item; showPlace?: b
         <span className="row-text">
           <span className="row-title">{item.title}</span>
           <span className="row-meta">
-            {showPlace ? `${placeInfo(item.place).icon} ${placeInfo(item.place).name}` : kindLabel[item.kind]}
+            {showPlace ? `${placeInfo(item.place).icon} ${placeInfo(item.place).name}` : t(kindLabel[item.kind])}
             {item.url && ` · ${domain(item.url)}`}
-            {steps.length > 0 && ` · ${doneSteps} of ${steps.length} steps`}
-            {item.tags?.length ? ` · ${item.tags.slice(0, 3).map((t) => '#' + t).join(' ')}` : ''}
+            {steps.length > 0 && t(" · {doneSteps} of {length} steps", { doneSteps, length: steps.length })}
+            {item.tags?.length ? ` · ${item.tags.slice(0, 3).map((tk) => '#' + tk).join(' ')}` : ''}
           </span>
         </span>
       </button>
@@ -53,7 +54,7 @@ export function ItemList({ items, empty, showPlace, pageSize = 12 }: { items: It
       </ul>
       {items.length > limit && (
         <button className="btn ghost full" onClick={() => setLimit(limit + pageSize)}>
-          Show {Math.min(pageSize, items.length - limit)} more
+          {t("Show")} {Math.min(pageSize, items.length - limit)} {t("more")}
         </button>
       )}
     </>

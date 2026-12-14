@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMedia, isImage } from './Thumb'
@@ -24,7 +25,7 @@ export function PhotoGrid({ ids, limit, title, onRemove, board }: { ids: string[
       <div className={board ? 'photo-grid board-grid' : `photo-grid n${Math.min(shown.length, 3)}`}>
         {shown.map((id, i) => (
           <div key={id} className="tile-wrap">
-            <Tile mediaId={id} onOpen={() => setOpen(i)} label={`Open photo ${i + 1} of ${ids.length} — ${title}`} />
+            <Tile mediaId={id} onOpen={() => setOpen(i)} label={t("Open photo {v1} of {length} — {title}", { v1: i + 1, length: ids.length, title })} />
             {extra > 0 && i === shown.length - 1 && <span className="more-badge" aria-hidden="true">+{extra}</span>}
           </div>
         ))}
@@ -48,7 +49,7 @@ export function Lightbox({ ids, start, onClose, title, onRemove }: { ids: string
   const go = (d: number) => setI((x) => Math.min(ids.length - 1, Math.max(0, x + d)))
   // Render at body level so it can open from inside another sheet.
   return createPortal(
-    <dialog ref={ref} className="lightbox" aria-label={`${title} — photo ${i + 1} of ${ids.length}`}
+    <dialog ref={ref} className="lightbox" aria-label={t("{title} — photo {v2} of {length}", { title, v2: i + 1, length: ids.length })}
       onClose={onClose}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
@@ -60,13 +61,13 @@ export function Lightbox({ ids, start, onClose, title, onRemove }: { ids: string
       }}>
       <div className="lightbox-top">
         <span>{i + 1} / {ids.length}</span>
-        <button className="icon-btn" aria-label="Close" onClick={() => ref.current?.close()} autoFocus><Icon name="close" /></button>
+        <button className="icon-btn" aria-label={t("Close")} onClick={() => ref.current?.close()} autoFocus><Icon name="close" /></button>
       </div>
       <Full key={ids[i]} mediaId={ids[i]} />
       <div className="lightbox-nav">
-        {ids.length > 1 && <button className="btn" onClick={() => go(-1)} disabled={i === 0}>‹ Previous</button>}
-        {onRemove && <button className="btn" onClick={() => { const id = ids[i]; ref.current?.close(); onRemove(id) }}>Remove photo</button>}
-        {ids.length > 1 && <button className="btn" onClick={() => go(1)} disabled={i === ids.length - 1}>Next ›</button>}
+        {ids.length > 1 && <button className="btn" onClick={() => go(-1)} disabled={i === 0}>{t("‹ Previous")}</button>}
+        {onRemove && <button className="btn" onClick={() => { const id = ids[i]; ref.current?.close(); onRemove(id) }}>{t("Remove photo")}</button>}
+        {ids.length > 1 && <button className="btn" onClick={() => go(1)} disabled={i === ids.length - 1}>{t("Next ›")}</button>}
       </div>
     </dialog>,
     document.body,

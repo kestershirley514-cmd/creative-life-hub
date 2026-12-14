@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { MODULES, INBOX } from '../data/modules'
@@ -6,10 +7,10 @@ import { Sheet } from './Sheet'
 import { Icon } from './Icon'
 
 const KINDS: { id: CaptureKind; label: string }[] = [
-  { id: 'thought', label: 'Thought' },
-  { id: 'task', label: 'Task' },
-  { id: 'idea', label: 'Idea' },
-  { id: 'link', label: 'Link' },
+  { id: 'thought', get label() { return t("Thought") } },
+  { id: 'task', get label() { return t("Task") } },
+  { id: 'idea', get label() { return t("Idea") } },
+  { id: 'link', get label() { return t("Link") } },
 ]
 
 const DRAFT_KEY = 'clh.capture-draft'
@@ -55,25 +56,25 @@ export function QuickCapture() {
   }
 
   return (
-    <Sheet open={captureOpen} onClose={closeCapture} label="Quick capture">
+    <Sheet open={captureOpen} onClose={closeCapture} label={t("Quick capture")}>
       <div className="sheet-head">
-        <h2>What's on your mind?</h2>
-        <button className="icon-btn" aria-label="Close" onClick={closeCapture}><Icon name="close" /></button>
+        <h2>{t("What's on your mind?")}</h2>
+        <button className="icon-btn" aria-label={t("Close")} onClick={closeCapture}><Icon name="close" /></button>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); save() }}>
-        <label className="sr-only" htmlFor="capture-text">Capture</label>
+        <label className="sr-only" htmlFor="capture-text">{t("Capture")}</label>
         <textarea
           id="capture-text"
           ref={inputRef}
           data-autofocus="true"
           className="input big"
           rows={3}
-          placeholder="Type anything — sort it later"
+          placeholder={t("Type anything — sort it later")}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save() } }}
         />
-        <div className="chips" role="radiogroup" aria-label="Type">
+        <div className="chips" role="radiogroup" aria-label={t("Type")}>
           {KINDS.map((k) => (
             <button type="button" key={k.id} role="radio" aria-checked={kind === k.id && !file}
               className={`chip${kind === k.id && !file ? ' on' : ''}`} onClick={() => setKind(k.id)}>
@@ -81,24 +82,24 @@ export function QuickCapture() {
             </button>
           ))}
           <label className={`chip${file ? ' on' : ''}`}>
-            <Icon name="camera" size={18} /> {file ? 'Photo added' : 'Photo'}
+            <Icon name="camera" size={18} /> {file ? t("Photo added") : t("Photo")}
             <input type="file" accept="image/*" className="sr-only"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
         </div>
         <label className="field">
-          <span>Save to</span>
+          <span>{t("Save to")}</span>
           <select className="input" value={place} onChange={(e) => setPlace(e.target.value as Place)}>
-            <option value="inbox">{INBOX.icon} Inbox (sort later)</option>
+            <option value="inbox">{INBOX.icon} {t("Inbox (sort later)")}</option>
             {MODULES.filter((m) => m.id !== 'ai').map((m) => (
               <option key={m.id} value={m.id}>{m.icon} {m.name}</option>
             ))}
           </select>
         </label>
         <button className="btn primary full" type="submit" disabled={!canSave}>
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t("Saving…") : t("Save")}
         </button>
-        {text && <p className="hint">Your draft is kept even if you close this.</p>}
+        {text && <p className="hint">{t("Your draft is kept even if you close this.")}</p>}
       </form>
     </Sheet>
   )

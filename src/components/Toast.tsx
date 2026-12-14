@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { createPortal } from 'react-dom'
 import { useStore } from '../state/store'
 
@@ -12,10 +13,10 @@ export function ToastHost() {
           <span>{toast.message}</span>
           {toast.undo && (
             <button className="btn-link" onClick={async () => { dismissToast(); await toast.undo?.() }}>
-              Undo
+              {t("Undo")}
             </button>
           )}
-          <button className="icon-btn small" aria-label="Dismiss" onClick={dismissToast}>×</button>
+          <button className="icon-btn small" aria-label={t("Dismiss")} onClick={dismissToast}>×</button>
         </div>
       )}
     </div>
