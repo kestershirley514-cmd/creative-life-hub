@@ -1,0 +1,95 @@
+# Testrapport — Creative Life Hub (fase J)
+
+Datum: 14 december 2026. Getest met Chromium (Playwright) op een gesimuleerde iPhone 13, iPhone SE, een smal Android-scherm van 320 px en een desktop (1280 px). De productieversie (`npm run build` + `vite preview`) is getest, niet de ontwikkelserver.
+
+## Resultaat in één oogopslag
+
+| Testreeks | Wat | Resultaat |
+|---|---|---|
+| e2e.cjs | Fase B: app-schil, snel vastleggen, Home, offline, reduced motion | 23/23 |
+| e2e-c.cjs | Fase C: lokale opslag, back-up, herstel, opslagstatus | 26/26 |
+| e2e-c2.cjs | Instellingen in back-up en herstel | geslaagd |
+| e2e-d.cjs | Fase D: My Second Brain | 24/24 |
+| e2e-e.cjs | Fase E: Memory Studio | 31/31 |
+| e2e-f.cjs | Fase F: Travel Studio | 31/31 |
+| e2e-g.cjs | Fase G: Interior en Recipe Studio | 39/39 |
+| e2e-h.cjs | Fase H: Learning, Entertainment, Life & Inspiration | 47/47 |
+| e2e-i.cjs | Fase I: Personal AI (privacy en toestemming) | 47/47 |
+| e2e-j.cjs | Fase J: audit van de hele app | 39/39 |
+| tabs.cjs | Tabbladen passen op iPhone 13 en SE | geslaagd |
+
+## Wat fase J controleert
+
+**Toegankelijkheid (WCAG 2 A/AA, axe-core)**
+- Alle 21 schermen zijn getest in vier weergaven: licht, donker, XL-tekst met compacte weergave, en een telefoon van 320 px. Er zijn geen overtredingen gevonden.
+- Op geen enkel scherm hoeft de gebruiker zijwaarts te scrollen.
+- Toetsenbord:
+  - "Naar inhoud" is het eerste element bij Tab.
+  - Er is overal een duidelijke focusrand.
+  - Esc sluit een venster en de focus gaat terug naar de knop.
+  - Elke knop heeft een naam.
+
+**ADHD-vriendelijk**
+- Home toont precies één "Volgende stap" en maximaal 3 prioriteiten. Een 4e wordt vriendelijk geweigerd.
+- De parkeerplaats ("Later") gebruikt geen schuld- of te-laat-taal.
+- Op geen enkel scherm staan woorden als *overdue*, *streak*, *hurry* of *missed*.
+- Geluid, herinneringen en AI staan standaard uit en beweging volgt het apparaat. Er wordt nooit om meldingsrechten gevraagd.
+- Er zijn geen badges of tellers in de menubalk.
+- Lange lijsten tonen een knop "Toon meer" in plaats van eindeloos scrollen.
+- Met "minder beweging" zijn er geen animaties.
+
+**Snel vastleggen**
+- Werkt vanuit 10 plekken. Het item komt in de studio waar je op dat moment bent.
+- Ctrl/Cmd+Enter slaat op.
+- Een concept blijft bewaard en wordt nooit overschreven door de eerste toetsaanslag.
+
+**Offline**
+- Na het eerste bezoek openen alle 21 schermen zonder internet.
+- Vastleggen werkt offline en blijft bewaard na herladen.
+- Een back-up downloaden werkt ook offline.
+
+**Back-up**
+- Een volledige back-up met 67 items uit alle studio's is teruggezet op een "nieuw apparaat". Daarna waren de gegevens en dagplanningen identiek.
+
+**Installeerbaar (PWA)**
+- Het manifest heeft een naam, standalone-weergave, iconen van 192 en 512 pixels en een maskable icoon.
+- De service worker is actief.
+- Een warme start toont Home in ongeveer 70 ms (lokaal gemeten).
+
+**Personal AI (fase I)**
+- Staat standaard uit.
+- Er wordt niets verstuurd vóór bevestiging. Annuleren verstuurt niets.
+- Alleen de gekozen notities gaan mee. De verstuurde tekst is precies wat je te zien kreeg.
+- Alleen api.anthropic.com wordt benaderd.
+- De API-sleutel staat nooit in een back-up.
+- Offline is "Versturen" uitgeschakeld.
+
+## In fase I en J gevonden en opgelost
+
+- **"Naar inhoud"-link** bracht toetsenbordgebruikers terug naar Home. De link verplaatst nu alleen de focus.
+- **Delete-knop in donkere modus** (systeemthema) had te weinig contrast. Er is nu één themakleur die in beide modi goed is.
+- **Concept in snel vastleggen** kon bij heropenen geselecteerd zijn, waardoor de eerste toets het wiste. De cursor staat nu aan het eind van het concept.
+- **Personal AI**:
+  - Lange titels in de keuzelijst maakten de pagina te breed, waardoor de knop "Versturen" buiten beeld viel.
+  - Het antwoord verscheen onder de vouw. Het wordt nu in beeld gebracht en krijgt focus.
+
+## Bekende beperkingen
+
+- **Getest in Chromium.** Safari op iPhone en Firefox zijn niet automatisch getest. Test op je eigen iPhone vooral de installatie ("Zet op beginscherm"), foto's toevoegen en offline gebruik.
+- **Opslag op iPhone.** Safari kan gegevens van websites verwijderen die je ongeveer 7 dagen niet gebruikt. Op het beginscherm geïnstalleerde apps vallen daar meestal niet onder. Maak regelmatig een back-up; de app herinnert je daar rustig aan.
+- **Vangnet bij sluiten.** Bewerkingen van bestaande items worden ook bewaard als het tabblad op hetzelfde moment sluit. Een gloednieuw item of een verwijdering op exact dat moment valt nog niet onder dat vangnet.
+- **API-sleutel.** De sleutel voor Personal AI staat in de browseropslag van dit apparaat. Iedereen die dit apparaat en deze browser gebruikt, kan hem gebruiken. Met "Vergeet sleutel" haal je hem weg.
+- **Testscripts.** De scripts in `tests/` verwijzen naar een tijdelijke map en testbestanden (foto's, pdf) uit deze sessie. Om ze elders te draaien moet je de paden en testbestanden aanpassen.
+- **Bundelgrootte.**
+  - De app zelf is ongeveer 385 kB JavaScript (ongeveer 112 kB gecomprimeerd). Die wordt offline bewaard.
+  - De Anthropic-bibliotheek (ongeveer 450 kB) wordt alleen geladen als je echt iets naar Claude verstuurt, en staat niet in de offline cache.
+
+## Zelf draaien
+
+```bash
+npm install
+npm run build
+npx vite preview --port 4173
+```
+
+Open daarna http://localhost:4173. Voor gebruik op je telefoon moet de app via HTTPS gehost worden, bijvoorbeeld op een gratis statische host. Dat is publiceren, en dat doen we alleen met jouw akkoord.

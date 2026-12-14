@@ -1,0 +1,1 @@
+Gebruik dit pakket als vervanging/aanvulling op het eerdere Creative Life Hub-pakket. Plaats CLAUDE.md, ARCHITECTURE.md en MASTER_PROMPT.md in de projectroot. Start Claude Code en laat eerst alleen analyseren. De ADHD-vriendelijke UX-eisen zijn verplicht.
