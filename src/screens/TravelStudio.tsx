@@ -134,7 +134,7 @@ export function TripView({ id }: { id: string }) {
         {[trip.location, fmtRange(trip.date, trip.endDate)].filter(Boolean).join(' · ')}
         {timing && <><br /><strong className="ink">{timing}</strong></>}
       </p>
-      <div className="tabs" role="tablist" aria-label={t("Trip sections")}>
+      <div className="tabs trip-tabs" role="tablist" aria-label={t("Trip sections")}>
         {TABS.map((tk) => (
           <button key={tk.id} role="tab" id={`tab-${tk.id}`} aria-selected={tab === tk.id} aria-controls="trip-panel" className={tab === tk.id ? 'on' : ''} onClick={() => pick(tk.id)}>{tk.label}</button>
         ))}
