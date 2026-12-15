@@ -1,3 +1,4 @@
+import { StudioBanner } from './StudioArt'
 import { t } from '../i18n'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
@@ -46,12 +47,16 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   )
 }
 
-export function PageHeader({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
+export function PageHeader({ title, back, art, children }: { title: string; back?: string; art?: string; children?: ReactNode }) {
+  const { settings } = useStore()
   return (
-    <header className="page-head">
-      {back && <a className="icon-btn" href={back} aria-label={t("Back")}><Icon name="back" /></a>}
-      <h1>{title}</h1>
-      {children}
-    </header>
+    <>
+      <header className="page-head">
+        {back && <a className="icon-btn" href={back} aria-label={t("Back")}><Icon name="back" /></a>}
+        <h1>{title}</h1>
+        {children}
+      </header>
+      {art && settings.illustrations && !settings.focus && <StudioBanner id={art} />}
+    </>
   )
 }

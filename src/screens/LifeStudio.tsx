@@ -36,7 +36,7 @@ export function LifeStudio() {
   const quotes = mine.filter((i) => i.kind === 'quote' && i.status !== 'done')
   return (
     <div className="stack">
-      <PageHeader title={t("🌱 Life & Inspiration")} back="#/modules" />
+      <PageHeader title={t("🌱 Life & Inspiration")} back="#/modules" art="life" />
       {quotes.length > 0 && !settings.focus && tab !== 'quotes' && <DailyQuote quotes={quotes} />}
       <div className="tabs" role="tablist" aria-label={t("Life & Inspiration")}>
         {TABS.map((tk) => <button key={tk.id} role="tab" id={`tab-${tk.id}`} aria-selected={tab === tk.id} aria-controls="life-panel" className={tab === tk.id ? 'on' : ''} onClick={() => pick(tk.id)}>{tk.label}</button>)}

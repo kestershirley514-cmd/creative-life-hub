@@ -61,7 +61,7 @@ export function SecondBrain() {
 
   return (
     <div className="stack">
-      <PageHeader title={t("🧠 My Second Brain")} back="#/modules" />
+      <PageHeader title={t("🧠 My Second Brain")} back="#/modules" art="brain" />
 
       <div className="search">
         <label className="sr-only" htmlFor="brain-search">{t("Search")}</label>

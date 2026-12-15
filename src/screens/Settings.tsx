@@ -73,6 +73,7 @@ export function Settings() {
       </Group>
 
       <Group title={t("Look & feel")}>
+        <Toggle label={t("Illustrations")} hint={t("Soft drawings for each studio. Never animated.")} checked={s.illustrations} onChange={set('illustrations')} />
         <Choice label={t("Text size")} value={s.textSize} onChange={set('textSize')} options={[['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL']]} />
         <Choice label={t("Spacing")} value={s.density} onChange={set('density')} options={[['comfortable', t('Roomy')], ['compact', t('Compact')]]} />
         <Choice label={t("Motion")} value={s.motion} onChange={set('motion')} options={[['system', t('Device')], ['reduced', t('Minimal')], ['full', t('Normal')]]} />

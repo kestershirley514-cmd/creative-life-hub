@@ -16,7 +16,7 @@ export function PersonalAI() {
   if (!settings.aiEnabled) {
     return (
       <div className="stack">
-        <PageHeader title={t("✨ Personal AI")} back="#/modules" />
+        <PageHeader title={t("✨ Personal AI")} back="#/modules" art="ai" />
         <div className="card stack-sm">
           <p><strong>{t("Personal AI is off.")}</strong> {t("That's the default, and everything else in the app works without it.")}</p>
           <p className="muted small">{t("When you turn it on, it only runs when you press a button. You choose which notes to include, and you see exactly what would be sent — and to whom — before anything leaves this device. Photos, files and links are never included.")}</p>
@@ -112,7 +112,7 @@ function Assistant() {
 
   return (
     <div className="stack">
-      <PageHeader title={t("✨ Personal AI")} back="#/modules" />
+      <PageHeader title={t("✨ Personal AI")} back="#/modules" art="ai" />
       <p className="muted small">
         {isClaude ? <>{t("Uses")} <strong>{t("Claude by Anthropic")}</strong> {t("with your own key. Nothing is sent until you check it and press Send.")}</>
           : <>{t("Copy & paste mode: nothing is sent anywhere. You copy the text into an AI chat you already use.")}</>}

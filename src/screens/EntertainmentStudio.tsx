@@ -50,7 +50,7 @@ export function EntertainmentStudio() {
 
   return (
     <div className="stack">
-      <PageHeader title={t("🎬 Entertainment Studio")} back="#/modules" />
+      <PageHeader title={t("🎬 Entertainment Studio")} back="#/modules" art="entertainment" />
       <div className="chips" role="radiogroup" aria-label={t("Show")}>
         <button role="radio" aria-checked={type === 'all'} className={`chip${type === 'all' ? ' on' : ''}`} onClick={() => pickType('all')}>{t("All")}</button>
         {ENT_TYPES.map((tk) => <button key={tk.id} role="radio" aria-checked={type === tk.id} className={`chip${type === tk.id ? ' on' : ''}`} onClick={() => pickType(tk.id)}>{tk.icon} {tk.label}</button>)}

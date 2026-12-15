@@ -53,7 +53,7 @@ export function TravelStudio() {
 
   return (
     <div className="stack">
-      <PageHeader title={t("🧳 Travel Studio")} back="#/modules" />
+      <PageHeader title={t("🧳 Travel Studio")} back="#/modules" art="travel" />
       {creating ? (
         <form className="card stack-sm" onSubmit={create}>
           <h2>{t("New trip")}</h2>

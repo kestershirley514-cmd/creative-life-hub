@@ -1,3 +1,4 @@
+import { RhythmCalendar } from '../components/RhythmCalendar'
 import { locale, t, tn } from '../i18n'
 import { useState } from 'react'
 import { useStore } from '../state/store'
@@ -23,7 +24,7 @@ export function RhythmStudio() {
   const pick = (tk: Tab) => { setTab(tk); sessionStorage.setItem(TAB_KEY, tk) }
   return (
     <div className="stack">
-      <PageHeader title={t('🌤️ My Rhythm')} back="#/modules" />
+      <PageHeader title={t('🌤️ My Rhythm')} back="#/modules" art="rhythm" />
       <div className="tabs" role="tablist" aria-label={t('My Rhythm')}>
         {TABS.map((tk) => <button key={tk.id} role="tab" id={`tab-${tk.id}`} aria-selected={tab === tk.id} aria-controls="rhythm-panel" className={tab === tk.id ? 'on' : ''} onClick={() => pick(tk.id)}>{tk.label}</button>)}
       </div>
@@ -366,6 +367,7 @@ function InsightsTab() {
         <div className="empty"><p>{t('No check-ins in the last 4 weeks — and that’s fine. Patterns show up after a few check-ins.')}</p></div>
       ) : (
         <>
+          <RhythmCalendar days={days} />
           <section className="card stack-sm" aria-labelledby="ins-h">
             <h2 id="ins-h" className="label">{t('Last {n} check-ins', { n: ins.recent.length })}</h2>
             <ul className="plain-ul stack-tight full insight-list">

@@ -32,7 +32,7 @@ export function LearningStudio() {
   }
   return (
     <div className="stack">
-      <PageHeader title={t("📚 Learning Studio")} back="#/modules" />
+      <PageHeader title={t("📚 Learning Studio")} back="#/modules" art="learning" />
       {naming ? (
         <div className="card stack-sm">
           <form className="inline-form full-w" onSubmit={(e) => { e.preventDefault(); create(name) }}>

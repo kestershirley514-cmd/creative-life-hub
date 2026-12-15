@@ -57,7 +57,7 @@ export function MindfulStudio() {
 
   return (
     <div className="stack mindful">
-      <PageHeader title={t('🪷 Mindful Moments')} back="#/modules" />
+      <PageHeader title={t('🪷 Mindful Moments')} back="#/modules" art="mindful" />
       {!noteHidden && (
         <p className="soft-note-box small">
           {t('Everything here is optional. Stop or switch whenever you like, especially if something feels uncomfortable. This is a moment for yourself, not a treatment.')}

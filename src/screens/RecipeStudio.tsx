@@ -56,7 +56,7 @@ export function RecipeStudio() {
   const open = steps.filter((s) => !s.done).length
   return (
     <div className="stack">
-      <PageHeader title={t("🍝 Recipe Studio")} back="#/modules" />
+      <PageHeader title={t("🍝 Recipe Studio")} back="#/modules" art="recipe" />
       <div className="tabs" role="tablist" aria-label={t("Recipe Studio")}>
         {([['recipes', t('Recipes')], ['week', t('Week plan')], ['shopping', `${t('Shopping')}${open ? ` (${open})` : ''}`]] as [Tab, string][]).map(([tk, l]) => (
           <button key={tk} role="tab" id={`tab-${tk}`} aria-selected={tab === tk} aria-controls="recipe-panel" className={tab === tk ? 'on' : ''} onClick={() => pick(tk)}>{l}</button>

@@ -1,3 +1,4 @@
+import { StudioArt } from '../components/StudioArt'
 import { t } from '../i18n'
 import { useState } from 'react'
 import { MODULES, placeInfo } from '../data/modules'
@@ -29,7 +30,7 @@ export function Modules() {
           return (
             <li key={m.id}>
               <a className="module-card" href={`#/modules/${m.id}`} style={{ ['--accent' as string]: m.hue }}>
-                <span className="module-icon" aria-hidden="true">{m.icon}</span>
+                {settings.illustrations ? <StudioArt id={m.id} /> : <span className="module-icon" aria-hidden="true">{m.icon}</span>}
                 <span className="grow">
                   <span className="row-title">{m.name}</span>
                   <span className="row-meta">{m.blurb}</span>
@@ -69,7 +70,7 @@ export function ModuleView({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <PageHeader title={`${info.icon} ${info.name}`} back="#/modules" />
+      <PageHeader title={`${info.icon} ${info.name}`} back="#/modules" art={id} />
       <p className="muted">{info.blurb}</p>
       <ItemList items={active} empty={
         <>

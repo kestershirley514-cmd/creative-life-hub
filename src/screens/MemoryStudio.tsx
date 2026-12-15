@@ -136,7 +136,7 @@ export function MemoryStudio() {
 
   return (
     <div className="stack">
-      <PageHeader title={t("📷 Memory Studio")} back="#/modules" />
+      <PageHeader title={t("📷 Memory Studio")} back="#/modules" art="memory" />
       <div className="segmented wide" role="tablist" aria-label={t("View")}>
         {(['timeline', 'albums'] as const).map((tk) => (
           <button key={tk} role="tab" aria-selected={tab === tk} className={tab === tk ? 'on' : ''} onClick={() => pick(tk)}>

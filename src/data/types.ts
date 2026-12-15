@@ -202,6 +202,8 @@ export interface Settings {
   checkinOnHome: boolean
   /** Mindful Moments favourites: built-in session ids and own audio item ids. */
   mindfulFavorites: string[]
+  /** Calm illustrations for the studios. */
+  illustrations: boolean
 }
 
 export type AiProvider = 'copy' | 'claude'
@@ -226,4 +228,5 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'auto',
   checkinOnHome: true,
   mindfulFavorites: [],
+  illustrations: true,
 }

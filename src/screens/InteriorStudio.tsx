@@ -47,7 +47,7 @@ export function InteriorStudio() {
   }
   return (
     <div className="stack">
-      <PageHeader title={t("🛋️ Interior Studio")} back="#/modules" />
+      <PageHeader title={t("🛋️ Interior Studio")} back="#/modules" art="interior" />
       {naming ? (
         <div className="card stack-sm">
           <form className="inline-form full-w" onSubmit={(e) => { e.preventDefault(); create(name) }}>
