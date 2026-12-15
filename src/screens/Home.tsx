@@ -10,6 +10,7 @@ import { relativeDays } from './Data'
 import { fmtRange, tripTiming } from '../data/dates'
 import { hasCheckin } from '../data/rhythm'
 import { useOpenAnywhere } from '../state/nav'
+import { HomePhoto } from '../components/HomePhoto'
 
 function greeting(name: string) {
   const h = new Date().getHours()
@@ -58,6 +59,8 @@ export function Home() {
         <p className="muted">{new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>{greeting(settings.name)}</h1>
       </header>
+
+      {!settings.focus && <HomePhoto />}
 
       <section className="card next" aria-labelledby="next-h">
         <h2 id="next-h" className="label">{t("Next step")}</h2>

@@ -7,10 +7,13 @@ const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
   base,
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered in src/pwa.ts, so the app can also look for updates when it is opened again.
+      injectRegister: false,
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Creative Life Hub',

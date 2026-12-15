@@ -1,4 +1,6 @@
-import { t } from '../i18n'
+import { locale, t } from '../i18n'
+import { HomePhotoSetting } from '../components/HomePhoto'
+import { buildTime, checkForUpdate } from '../pwa'
 import type { ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { PageHeader } from '../components/AppShell'
@@ -60,6 +62,7 @@ export function Settings() {
           <span className="grow"><span className="row-title">{t("Your name")}</span><span className="row-meta">{t("Used only for the greeting")}</span></span>
           <input className="input narrow" value={s.name} onChange={(e) => set('name')(e.target.value)} placeholder={t("Optional")} />
         </label>
+        <HomePhotoSetting />
       </Group>
 
       <Group title={t("Calm")}>
@@ -95,7 +98,29 @@ export function Settings() {
       </Group>
 
       <AiSettings />
+
+      <AppVersion />
     </div>
+  )
+}
+
+function AppVersion() {
+  const { showToast } = useStore()
+  const [busy, setBusy] = useState(false)
+  const built = new Date(buildTime())
+  return (
+    <section className="card stack-sm" aria-labelledby="ver-h">
+      <h2 id="ver-h" className="label">{t('App')}</h2>
+      <p className="small">{t('Version of {date}', { date: built.toLocaleString(locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>
+      <p className="muted small">{t('The app looks for a new version each time you open it. Your data stays where it is.')}</p>
+      <button className="btn" disabled={busy || !navigator.onLine} onClick={async () => {
+        setBusy(true)
+        try {
+          const found = await checkForUpdate()
+          showToast(found ? t('New version found — the app restarts in a moment.') : t('You have the newest version.'))
+        } catch { showToast(t('Could not check right now. Try again when you’re online.')) } finally { setBusy(false) }
+      }}>{busy ? t('Checking…') : t('Check for updates')}</button>
+    </section>
   )
 }
 

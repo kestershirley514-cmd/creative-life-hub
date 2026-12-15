@@ -135,6 +135,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card.flush { padding: 0; }
 .muted-card { background: transparent; box-shadow: none; }
 .hello h1 { margin-top: 4px; }
+.home-photo { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 30vh; object-fit: cover; object-position: center 15%; border-radius: 20px; background: var(--surface-2); }
+.home-photo.small { max-height: 160px; border-radius: 14px; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .next { background: var(--accent-soft); border-color: transparent; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .next .label { margin: 0; color: var(--text); opacity: .75; }
 .next-text { font-size: 1.15rem; font-weight: 550; }
