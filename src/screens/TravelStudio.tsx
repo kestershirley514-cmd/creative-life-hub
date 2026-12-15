@@ -1,3 +1,4 @@
+import { StudioArt } from '../components/StudioArt'
 import { locale, t } from '../i18n'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
@@ -17,7 +18,7 @@ function TripCard({ trip }: { trip: Item }) {
   const packed = trip.packing?.filter((p) => p.done).length ?? 0
   return (
     <a className="trip-card" href={`#/modules/travel/trips/${trip.id}`}>
-      <span className="trip-icon" aria-hidden="true">🧳</span>
+      <StudioArt id="travel" size={44} />
       <span className="grow">
         <span className="row-title">{trip.title}</span>
         <span className="row-meta">{[trip.location, fmtRange(trip.date, trip.endDate)].filter(Boolean).join(' · ')}</span>
@@ -162,18 +163,39 @@ function PlanTab({ trip }: { trip: Item }) {
   const [day, setDay] = useState('')
   const [time, setTime] = useState('')
   const save = (next: PlanEntry[]) => updateItem(trip.id, { itinerary: next })
-  const byDay = (d?: string) => entries.filter((e) => (e.day ?? '') === (d ?? '')).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  // Entries with a time are sorted by it; an entry without a time ("evening", "after the ferry") stays right after the one before it.
+  const byDay = (d?: string) => {
+    let last = '00:00'
+    return entries.filter((e) => (e.day ?? '') === (d ?? ''))
+      .map((e) => ({ e, k: (last = e.time ?? last) }))
+      .sort((a, b) => a.k.localeCompare(b.k)).map((x) => x.e)
+  }
   const ideas = entries.filter((e) => !e.day || !days.includes(e.day))
 
-  const row = (e: PlanEntry) => (
-    <li key={e.id}>
-      <label>
-        <input type="checkbox" checked={e.done} onChange={() => save(entries.map((x) => x.id === e.id ? { ...x, done: !x.done } : x))} />
-        <span className={e.done ? 'struck' : ''}>{e.time && <span className="time">{e.time}</span>}{e.text}</span>
-      </label>
-      <button className="icon-btn small" aria-label={t("Remove {text}", { text: e.text })} onClick={() => save(entries.filter((x) => x.id !== e.id))}>×</button>
-    </li>
-  )
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const row = (e: PlanEntry) => {
+    // "Title — details": the title stays visible, long details fold away until asked for.
+    const cut = e.text.indexOf(' — ')
+    const head = cut > 0 ? e.text.slice(0, cut) : e.text
+    const detail = cut > 0 ? e.text.slice(cut + 3) : ''
+    const long = detail.length > 70
+    const isOpen = open.has(e.id)
+    return (
+      <li key={e.id} className="plan-row">
+        <label>
+          <input type="checkbox" checked={e.done} onChange={() => save(entries.map((x) => x.id === e.id ? { ...x, done: !x.done } : x))} />
+          <span className={e.done ? 'struck' : ''}>
+            <span className="plan-head">{e.time && <span className="time">{e.time}</span>}{head}</span>
+            {detail && <span className={`plan-detail${long && !isOpen ? ' clamp' : ''}`}>{detail}</span>}
+          </span>
+        </label>
+        <span className="plan-actions">
+          {long && <button className="btn-link small" aria-expanded={isOpen} onClick={() => setOpen((o) => { const n = new Set(o); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n })}>{isOpen ? t('Less') : t('More')}</button>}
+          <button className="icon-btn small" aria-label={t("Remove {text}", { text: head })} onClick={() => save(entries.filter((x) => x.id !== e.id))}>×</button>
+        </span>
+      </li>
+    )
+  }
 
   return (
     <div className="stack">

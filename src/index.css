@@ -566,3 +566,13 @@ a.btn.primary { color: #fff; }
 @keyframes art-twinkle { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.05); opacity: 1; } }
 
 .ql-title { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Trip plan rows: title first, details quiet and folded when long */
+.plan-row { align-items: flex-start !important; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.plan-row:last-child { border-bottom: 0; }
+.plan-row label { align-items: flex-start !important; }
+.plan-row input[type="checkbox"] { margin-top: 2px; flex: none; }
+.plan-head { display: block; font-weight: 600; }
+.plan-detail { display: block; color: var(--text-muted); font-size: .9rem; margin-top: 2px; }
+.plan-detail.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.plan-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
