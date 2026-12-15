@@ -74,13 +74,25 @@ const SCENES: Record<string, ReactNode> = {
     <path className="a-deep m-twinkle late" d="M45 12c.6 4 1.5 5 5 6-3.5 1-4.4 2-5 6-.6-4-1.5-5-5-6 3.5-1 4.4-2 5-6z" />
     <circle className="a-deep" cx="46" cy="44" r="2.5" />
   </>,
+  later: <>
+    <path className="a-line" d="M27 22c-2-3 2-5 0-8M34 22c-2-3 2-5 0-8" />
+    <path className="a-mid a-line" d="M17 27h26v8a13 13 0 0 1-26 0z" />
+    <path className="a-line" d="M43 30a5 5 0 0 1 0 10" />
+    <path className="a-line" d="M20 51h20" />
+  </>,
+  backup: <>
+    <rect className="a-deep" x="15" y="20" width="34" height="9" rx="2" />
+    <rect className="a-mid a-line" x="17" y="29" width="30" height="19" rx="2" />
+    <path className="a-line" d="M28 36h8" />
+  </>,
   inbox: <>
     <path className="a-mid a-line" d="M14 36l6-14h24l6 14v10a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" />
     <path className="a-line" d="M14 36h10l2 4h12l2-4h10" />
   </>,
 }
 
-const hueOf = (id: string) => (MODULES.find((m) => m.id === id) ?? INBOX).hue
+const EXTRA_HUES: Record<string, string> = { later: 'var(--hue-sand)', backup: 'var(--hue-sky)' }
+const hueOf = (id: string) => EXTRA_HUES[id] ?? (MODULES.find((m) => m.id === id) ?? INBOX).hue
 
 /** Small square illustration, e.g. in the studio list. Decorative: the name is always written next to it. */
 export function StudioArt({ id, size = 56 }: { id: string; size?: number }) {

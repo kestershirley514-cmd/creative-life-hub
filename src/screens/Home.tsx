@@ -10,6 +10,7 @@ import { relativeDays } from './Data'
 import { fmtRange, tripTiming } from '../data/dates'
 import { hasCheckin } from '../data/rhythm'
 import { useOpenAnywhere } from '../state/nav'
+import { StudioArt } from '../components/StudioArt'
 import { HomePhoto } from '../components/HomePhoto'
 
 function greeting(name: string) {
@@ -104,25 +105,25 @@ export function Home() {
       {!settings.focus && (
         <nav className="quiet-links" aria-label={t("Collections")}>
           <a href="#/inbox" className="quiet-link">
-            <span>{t("📥 Inbox")}</span>
+            <span className="ql-title"><StudioArt id="inbox" size={36} />{t("Inbox")}</span>
             {!settings.quiet && <span className="muted">{inbox.length ? t("{length} to sort, whenever", { length: inbox.length }) : t("empty")}</span>}
             <Icon name="chevron" size={18} />
           </a>
           {settings.checkinOnHome && (
             <a href="#/modules/rhythm" className="quiet-link" onClick={() => sessionStorage.setItem('clh.rhythm-tab', 'today')}>
-              <span>{t("🌤️ Check-in")}</span>
+              <span className="ql-title"><StudioArt id="rhythm" size={36} />{t("Check-in")}</span>
               <span className="muted">{plan.date === todayKey() && (hasCheckin(plan.checkin) || plan.rest) ? t("done today 🌿") : t("optional")}</span>
               <Icon name="chevron" size={18} />
             </a>
           )}
           <a href="#/later" className="quiet-link">
-            <span>{t("🅿️ Parking lot")}</span>
+            <span className="ql-title"><StudioArt id="later" size={36} />{t("Parking lot")}</span>
             {!settings.quiet && <span className="muted">{later.length ? t("{length} waiting calmly", { length: later.length }) : t("empty")}</span>}
             <Icon name="chevron" size={18} />
           </a>
           {needsBackup && (
             <a href="#/data" className="quiet-link">
-              <span>{t("💾 Backup")}</span>
+              <span className="ql-title"><StudioArt id="backup" size={36} />{t("Backup")}</span>
               <span className="muted">{lastBackup ? t("last one {v1}", { v1: relativeDays(lastBackup) ?? '' }) : t("not made yet")}</span>
               <Icon name="chevron" size={18} />
             </a>

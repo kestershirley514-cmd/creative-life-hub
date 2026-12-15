@@ -564,3 +564,5 @@ a.btn.primary { color: #fff; }
 @keyframes art-drift { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 @keyframes art-breathe { from { transform: scale(.96); } to { transform: scale(1.04); } }
 @keyframes art-twinkle { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.05); opacity: 1; } }
+
+.ql-title { display: inline-flex; align-items: center; gap: 10px; }
