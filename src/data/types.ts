@@ -204,6 +204,8 @@ export interface Settings {
   mindfulFavorites: string[]
   /** Calm illustrations for the studios. */
   illustrations: boolean
+  /** Slow, gentle movement in the studio banners. Off by default; device/app reduced motion always wins. */
+  artMotion: boolean
 }
 
 export type AiProvider = 'copy' | 'claude'
@@ -229,4 +231,5 @@ export const DEFAULT_SETTINGS: Settings = {
   checkinOnHome: true,
   mindfulFavorites: [],
   illustrations: true,
+  artMotion: false,
 }

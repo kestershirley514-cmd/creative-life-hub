@@ -542,3 +542,25 @@ a.btn.primary { color: #fff; }
 .rc-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
 .rc-table th, .rc-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); font-weight: normal; }
 .rc-table thead th { color: var(--text-muted); font-size: .8rem; }
+
+/* Gentle movement — only with the setting on; the reduced-motion rules above switch it off entirely. */
+.studio-banner.moving [class*="m-"] { transform-box: fill-box; transform-origin: center; animation-duration: 8s; animation-timing-function: ease-in-out; animation-iteration-count: 8; animation-direction: alternate; }
+.studio-banner.moving .slow { animation-duration: 16s; animation-iteration-count: 4; }
+.studio-banner.moving .late { animation-delay: 2s; }
+.studio-banner.moving .m-glow { animation-name: art-glow; }
+.studio-banner.moving .m-sway { animation-name: art-sway; }
+.studio-banner.moving .m-dash { animation-name: art-dash; }
+.studio-banner.moving .m-steam { animation-name: art-steam; }
+.studio-banner.moving .m-bob { animation-name: art-bob; }
+.studio-banner.moving .m-drift { animation-name: art-drift; }
+.studio-banner.moving .m-leaf { animation-name: art-sway; transform-origin: bottom center; }
+.studio-banner.moving .m-breathe { animation-name: art-breathe; transform-origin: center bottom; }
+.studio-banner.moving .m-twinkle { animation-name: art-twinkle; }
+@keyframes art-glow { from { opacity: .7; } to { opacity: 1; } }
+@keyframes art-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes art-dash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -20; } }
+@keyframes art-steam { from { transform: translateY(1px); opacity: .55; } to { transform: translateY(-2px); opacity: 1; } }
+@keyframes art-bob { from { transform: translateY(1.5px); } to { transform: translateY(-1.5px); } }
+@keyframes art-drift { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes art-breathe { from { transform: scale(.96); } to { transform: scale(1.04); } }
+@keyframes art-twinkle { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.05); opacity: 1; } }

@@ -56,7 +56,7 @@ export function PageHeader({ title, back, art, children }: { title: string; back
         <h1>{title}</h1>
         {children}
       </header>
-      {art && settings.illustrations && !settings.focus && <StudioBanner id={art} />}
+      {art && settings.illustrations && !settings.focus && <StudioBanner id={art} moving={settings.artMotion} />}
     </>
   )
 }
