@@ -7,7 +7,7 @@ const results = []
 const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`)
 const MOCK = () => {
   window.__spoken = []; window.__cancels = 0
-  const voices = [{ name: 'Claire', lang: 'nl-NL', localService: true }, { name: 'Xander (Verbeterd)', lang: 'nl-NL', localService: true }, { name: 'Samantha', lang: 'en-US', localService: true }]
+  const voices = [{ name: 'Claire', voiceURI: 'v.claire', lang: 'nl-NL', localService: true }, { name: 'Xander', voiceURI: 'com.apple.voice.enhanced.nl-NL.Xander', lang: 'nl-NL', localService: true }, { name: 'Ellen', voiceURI: 'v.ellen1', lang: 'nl-BE', localService: true }, { name: 'Ellen', voiceURI: 'v.ellen2', lang: 'nl-BE', localService: true }, { name: 'Samantha', voiceURI: 'v.sam', lang: 'en-US', localService: true }]
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
   const ss = { speaking: false, getVoices: () => voices, addEventListener() {}, removeEventListener() {},
     speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice?.name, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 300) },
@@ -28,7 +28,7 @@ const MOCK = () => {
   await p.getByRole('button', { name: 'Voorlezen' }).click()
   let s = await p.evaluate(() => window.__spoken)
   ok('Starts with title + intro, Dutch, calm pace', s.length === 1 && s[0].text.startsWith('Drie rustige ademhalingen.') && s[0].lang === 'nl-NL' && s[0].rate === 0.85, JSON.stringify(s[0]))
-  ok('Picks the warmer “enhanced” voice first', s[0].voice === 'Xander (Verbeterd)', s[0].voice)
+  ok('Device default voice unless chosen (lets iPhone use its own setting)', s[0].voice === undefined, s[0].voice)
   await p.clock.runFor(300 + 1500 + 50)
   s = await p.evaluate(() => window.__spoken)
   ok('Then the first step', s.length === 2 && s[1].text === 'Zit of sta zoals het prettig is.', s.map((x) => x.text).join(' | '))
@@ -46,9 +46,11 @@ const MOCK = () => {
   await p.getByRole('button', { name: 'Stoppen', exact: true }).click()
   ok('Stop returns to the start button', await p.getByRole('button', { name: 'Voorlezen' }).isVisible())
   await p.locator('.tts-settings summary').click()
-  await p.locator('.tts-settings select').first().selectOption('Claire')
+  const opts = await p.locator('.tts-settings select').first().locator('option').allInnerTexts()
+  ok('Voice list: device default first, enhanced ★ next, region shown, no duplicates', JSON.stringify(opts) === JSON.stringify(['Standaardstem van je toestel', 'Xander (NL) ★', 'Claire (NL)', 'Ellen (Vlaams)']), JSON.stringify(opts))
+  await p.locator('.tts-settings select').first().selectOption('v.claire')
   await p.locator('.tts-settings select').last().selectOption('1.6')
-  ok('Voice settings tucked away and remembered', await p.evaluate(() => localStorage.getItem('clh.tts-voice') === 'Claire' && localStorage.getItem('clh.tts-pause') === '1.6'))
+  ok('Voice settings tucked away and remembered', await p.evaluate(() => localStorage.getItem('clh.tts-voice-v2') === 'v.claire' && localStorage.getItem('clh.tts-pause') === '1.6'))
   const v = await (async () => { if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSrc }); return p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => `${x.id}: ${x.nodes[0]?.html?.slice(0, 90)}`)) })()
   ok('axe WCAG A/AA', v.length === 0, v.join(' | '))
   await p.getByRole('button', { name: 'Voorlezen' }).click()

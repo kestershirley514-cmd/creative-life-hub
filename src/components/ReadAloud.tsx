@@ -7,20 +7,31 @@ import { useEffect, useRef, useState } from 'react'
  * Pauses between steps give room to breathe; the person can pause or stop at any time.
  */
 
-const VOICE_KEY = 'clh.tts-voice'
+/** '' = let the device pick its own default voice for the language (on iPhone: the Spoken Content choice). */
+const VOICE_KEY = 'clh.tts-voice-v2'
 const RATE_KEY = 'clh.tts-rate'
 const PAUSE_KEY = 'clh.tts-pause'
 
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
 
 /** Nicer voices first: the downloadable "enhanced/premium/natural" ones sound much warmer. */
-const score = (v: SpeechSynthesisVoice) => (/(enhanced|premium|verbeterd|natural|neural)/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0)
+const NICE = /(enhanced|premium|verbeterd|natural|neural)/i
+const score = (v: SpeechSynthesisVoice) => (NICE.test(v.name) || NICE.test(v.voiceURI) ? 2 : 0) + (v.localService ? 1 : 0)
+const region = (v: SpeechSynthesisVoice) => { const r = v.lang.split(/[-_]/)[1]?.toUpperCase(); return r ? ` (${r === 'BE' ? t('Flemish') : r})` : '' }
+const voiceLabel = (v: SpeechSynthesisVoice) => `${v.name}${region(v)}${score(v) >= 2 ? ' ★' : ''}`
 
 function useVoices(lang: string) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   useEffect(() => {
     if (!ttsSupported()) return
-    const load = () => setVoices(speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a)))
+    const load = () => {
+      const seen = new Set<string>()
+      setVoices(speechSynthesis.getVoices()
+        .filter((v) => v.lang.toLowerCase().startsWith(lang))
+        .sort((a, b) => score(b) - score(a))
+        // Some phones list the same voice twice; show each name once.
+        .filter((v) => { const k = voiceLabel(v); if (seen.has(k)) return false; seen.add(k); return true }))
+    }
     load()
     speechSynthesis.addEventListener?.('voiceschanged', load)
     return () => speechSynthesis.removeEventListener?.('voiceschanged', load)
@@ -46,7 +57,7 @@ export function ReadAloud({ parts, pauseSeconds }: { parts: string[]; pauseSecon
     return <p className="muted small">{t('Reading aloud isn’t available in this browser.')}</p>
   }
 
-  const voice = voices.find((v) => v.name === voiceName) ?? voices[0]
+  const voice = voiceName ? voices.find((v) => v.voiceURI === voiceName) : undefined
 
   const speakFrom = (start: number) => {
     const myRun = ++run.current
@@ -89,8 +100,9 @@ export function ReadAloud({ parts, pauseSeconds }: { parts: string[]; pauseSecon
         <div className="stack-sm">
           {voices.length > 0 ? (
             <label className="field full"><span>{t('Voice')}</span>
-              <select className="input" value={voice?.name ?? ''} onChange={(e) => { setVoiceName(e.target.value); localStorage.setItem(VOICE_KEY, e.target.value) }}>
-                {voices.map((v) => <option key={v.name} value={v.name}>{v.name}{score(v) >= 2 ? ` ★` : ''}</option>)}
+              <select className="input" value={voice?.voiceURI ?? ''} onChange={(e) => { setVoiceName(e.target.value); localStorage.setItem(VOICE_KEY, e.target.value) }}>
+                <option value="">{t('Device default voice')}</option>
+                {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
               </select>
             </label>
           ) : <p className="muted small">{t('No Dutch voice found yet; the device will use its default voice.')}</p>}
@@ -103,7 +115,7 @@ export function ReadAloud({ parts, pauseSeconds }: { parts: string[]; pauseSecon
               <option value={0.5}>{t('Short')}</option><option value={1}>{t('Normal')}</option><option value={1.6}>{t('Long')}</option>
             </select>
           </label>
-          <p className="muted small">{t('Tip for iPhone: a warmer Dutch voice can be downloaded for free under Settings → Accessibility → Spoken Content → Voices. Voices marked ★ usually sound the most natural.')}</p>
+          <p className="muted small">{t('Tip for iPhone: a warmer Dutch voice can be downloaded for free under Settings → Accessibility → Spoken Content → Voices. Voices marked ★ usually sound the most natural.')} {t('Downloaded voice not in the list? Choose “Device default voice”: the iPhone then uses the voice you set there, when it allows apps to.')}</p>
         </div>
       </details>
     </section>
