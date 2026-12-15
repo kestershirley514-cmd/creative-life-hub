@@ -119,7 +119,7 @@ function AppVersion() {
         setBusy(true)
         try {
           const found = await checkForUpdate()
-          showToast(found ? t('New version found — the app restarts in a moment.') : t('You have the newest version.'))
+          showToast(found ? t('New version found — the app restarts in a moment.') : t('No newer version found. Just published something? It can take up to 10 minutes to arrive — try again then.'))
         } catch { showToast(t('Could not check right now. Try again when you’re online.')) } finally { setBusy(false) }
       }}>{busy ? t('Checking…') : t('Check for updates')}</button>
     </section>
