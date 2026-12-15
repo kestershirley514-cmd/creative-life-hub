@@ -12,8 +12,10 @@ let lang: Lang = 'en'
 
 export function resolveLang(pref: LangPref | undefined): Lang {
   if (pref === 'en' || pref === 'nl') return pref
-  const nav = typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language ?? '') : ''
-  return nav.toLowerCase().startsWith('nl') ? 'nl' : 'en'
+  if (typeof navigator === 'undefined') return 'en'
+  // Dutch if Dutch is anywhere in the device's language list, or the region is the Netherlands/Belgium (e.g. en-NL).
+  const list = [...(navigator.languages ?? []), navigator.language ?? ''].map((l) => l.toLowerCase())
+  return list.some((l) => l.startsWith('nl') || l.endsWith('-nl') || l.endsWith('-be')) ? 'nl' : 'en'
 }
 
 export function setLang(l: Lang) {

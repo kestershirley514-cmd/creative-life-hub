@@ -55,6 +55,7 @@ export function Settings() {
       <PageHeader title={t("Settings")} />
 
       <Group title={t("You")}>
+        <Choice label="Taal / Language" value={s.language} onChange={set('language')} options={[['auto', t('Device')], ['nl', 'Nederlands'], ['en', 'English']]} />
         <label className="setting">
           <span className="grow"><span className="row-title">{t("Your name")}</span><span className="row-meta">{t("Used only for the greeting")}</span></span>
           <input className="input narrow" value={s.name} onChange={(e) => set('name')(e.target.value)} placeholder={t("Optional")} />
@@ -73,7 +74,6 @@ export function Settings() {
         <Choice label={t("Motion")} value={s.motion} onChange={set('motion')} options={[['system', t('Device')], ['reduced', t('Minimal')], ['full', t('Normal')]]} />
         <Choice label={t("Theme")} value={s.theme} onChange={set('theme')} options={[['system', t('Device')], ['light', t('Light')], ['dark', t('Dark')]]}
         />
-        <Choice label={t('Language')} value={s.language} onChange={set('language')} options={[['auto', t('Device')], ['nl', 'Nederlands'], ['en', 'English']]} />
       </Group>
 
       <Group title={t("Sounds & reminders")}>

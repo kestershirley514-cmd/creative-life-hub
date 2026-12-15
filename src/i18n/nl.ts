@@ -283,7 +283,6 @@ export const NL: Record<string, string> = {
   "Key saved on this device": "Sleutel bewaard op dit apparaat",
   "Kids' room": "Kinderkamer",
   "Kitchen": "Keuken",
-  "Language": "Taal",
   "Last backup on this device: {lastText}.": "Laatste back-up op dit apparaat: {lastText}.",
   "Last backup {last}.": "Laatste back-up {last}.",
   "Last practised {lastText}. ": "Laatst geoefend {lastText}. ",

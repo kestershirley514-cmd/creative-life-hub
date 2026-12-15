@@ -12,7 +12,7 @@ const axeRun = async (p) => {
   if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSrc })
   return p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => `${x.id}: ${x.nodes[0]?.html?.slice(0, 90)}`))
 }
-const T = '2026-12-14'
+const T = new Date().toLocaleDateString('sv-SE')
 const now = Date.now()
 let n = 0
 const it = (o) => ({ id: 'seed-' + (++n), status: 'active', createdAt: now - n * 1000, updatedAt: now - n * 1000, ...o })
