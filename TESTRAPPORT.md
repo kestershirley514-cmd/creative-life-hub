@@ -100,3 +100,23 @@ Open daarna http://localhost:4173. Voor gebruik op je telefoon moet de app via H
 - **Kleuren**: saliegroen, lila, zachtroze en mauve. Contrast gecontroleerd (WCAG AA) in licht en donker. Nieuw app-icoon.
 - **Tests**: nieuwe test `e2e-nl.cjs`: 20/20 geslaagd. Alle 21 schermen Nederlands, geen Engelse woorden over, axe A/AA, niet breder dan het scherm (ook bij 320 px en XL-tekst), en het wisselen van taal werkt. Alle bestaande Engelse tests slagen nog: 23, 26, 1, 24, 31, 31, 39, 47, 47, 39 en tabs.
 - **Grenzen**: wat je zelf typt (titels, notities) wordt niet vertaald. Een paar zinnen zijn uit stukjes opgebouwd en kunnen iets stroef lezen.
+
+## Update: Mijn Ritme (Life OS)
+
+Nieuwe studio **🌤️ Mijn Ritme** met drie tabbladen:
+- **Vandaag**:
+  - één volgende stap
+  - optionele check-in van hooguit 4 vragen (energie, stemming en focus in woorden, plus "Wat zou vandaag helpen?")
+  - rustdag-knop
+  - ochtend- en avondroutines (korte versie of overslaan per dag)
+  - flexibele gewoontes, zonder reeksen en zonder achterstand
+  - volgende stappen van je doelen
+- **Terugblik**: week- en maandvragen, allemaal optioneel en automatisch bewaard. Eerdere terugblikken staan ingeklapt.
+- **Inzichten**: alleen op verzoek, en alleen op basis van wat je zelf invulde. Er staat een disclaimer bij: geen oordeel, geen diagnose.
+- **Rustige coaching**: alleen als Personal AI aanstaat. Je ziet eerst precies welke gegevens meegaan; die kun je weglaten, en er wordt niets verstuurd zonder dat je op Versturen drukt.
+- Op Home staat een rustige check-in-link. Die kun je uitzetten in Instellingen.
+- Alles wordt lokaal bewaard (IndexedDB) en zit in de back-up.
+
+**Tests**
+- `e2e-k.cjs`: 38/38 geslaagd.
+- Alle bestaande tests slagen nog. Twee testscripts gebruiken nu een vaste datum (14 december), omdat ze "Op deze dag" en reisdatums controleren.

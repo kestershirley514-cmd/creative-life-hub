@@ -7,7 +7,7 @@ import { useOpenAnywhere } from '../state/nav'
 import { Thumb } from './Thumb'
 
 const kindLabel: Record<Item['kind'], string> = {
-  thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote',
+  thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote', habit: 'Habit', routine: 'Routine', reflection: 'Reflection',
 }
 
 export const domain = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }

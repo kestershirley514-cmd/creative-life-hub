@@ -8,6 +8,7 @@ import type { Item } from '../data/types'
 import { lastBackupAt } from '../data/backup'
 import { relativeDays } from './Data'
 import { fmtRange, tripTiming } from '../data/dates'
+import { hasCheckin } from '../data/rhythm'
 import { useOpenAnywhere } from '../state/nav'
 
 function greeting(name: string) {
@@ -104,6 +105,13 @@ export function Home() {
             {!settings.quiet && <span className="muted">{inbox.length ? t("{length} to sort, whenever", { length: inbox.length }) : t("empty")}</span>}
             <Icon name="chevron" size={18} />
           </a>
+          {settings.checkinOnHome && (
+            <a href="#/modules/rhythm" className="quiet-link" onClick={() => sessionStorage.setItem('clh.rhythm-tab', 'today')}>
+              <span>{t("🌤️ Check-in")}</span>
+              <span className="muted">{plan.date === todayKey() && (hasCheckin(plan.checkin) || plan.rest) ? t("done today 🌿") : t("optional")}</span>
+              <Icon name="chevron" size={18} />
+            </a>
+          )}
           <a href="#/later" className="quiet-link">
             <span>{t("🅿️ Parking lot")}</span>
             {!settings.quiet && <span className="muted">{later.length ? t("{length} waiting calmly", { length: later.length }) : t("empty")}</span>}

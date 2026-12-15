@@ -8,7 +8,7 @@ import { searchItems } from '../data/search'
 import { placeInfo } from '../data/modules'
 import { uid } from '../data/db'
 import type { Item } from '../data/types'
-import { AI_MODELS, AI_PRESELECT, AI_TASKS, AiError, MAX_CHARS, MAX_ITEMS, aiKey, askClaude, buildPrompt, copyText, toStepLines, type AiTask } from '../ai/assistant'
+import { AI_CONTEXT, type AiContext, AI_MODELS, AI_PRESELECT, AI_TASKS, AiError, MAX_CHARS, MAX_ITEMS, aiKey, askClaude, buildPrompt, copyText, toStepLines, type AiTask } from '../ai/assistant'
 
 
 export function PersonalAI() {
@@ -30,13 +30,17 @@ export function PersonalAI() {
 
 function Assistant() {
   const { settings, items, updateItem, createItem, showToast, openItem } = useStore()
-  const [task, setTask] = useState<AiTask>('steps')
   const [question, setQuestion] = useState('')
   const [picked, setPicked] = useState<string[]>(() => {
     const id = sessionStorage.getItem(AI_PRESELECT)
     sessionStorage.removeItem(AI_PRESELECT)
     return id ? [id] : []
   })
+  // Context handed over by My Rhythm (check-ins, reflections). Shown below and removable; sent only after review.
+  const [context, setContext] = useState<AiContext | null>(() => {
+    try { const raw = sessionStorage.getItem(AI_CONTEXT); sessionStorage.removeItem(AI_CONTEXT); return raw ? JSON.parse(raw) as AiContext : null } catch { return null }
+  })
+  const [task, setTask] = useState<AiTask>(() => (context ? 'coach' : 'steps'))
   const [query, setQuery] = useState('')
   const [reviewing, setReviewing] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -53,14 +57,14 @@ function Assistant() {
   const max = info.maxItems ?? MAX_ITEMS
   const pickable = items.filter((i) => i.kind !== 'list')
   const pickedItems = picked.map((id) => items.find((i) => i.id === id)).filter((i): i is Item => !!i)
-  const prompt = buildPrompt(task, question, pickedItems)
+  const prompt = buildPrompt(task, question, pickedItems, context)
   const chars = prompt.system.length + prompt.user.length
   const tooBig = chars > MAX_CHARS
   const results = query.trim() ? searchItems(pickable, query).filter((i) => !picked.includes(i.id)).slice(0, 6) : []
   const recent = !query.trim() ? pickable.filter((i) => !picked.includes(i.id)).slice(0, 4) : []
 
   const blocker =
-    !pickedItems.length && task !== 'ask' ? t('Pick something for the AI to look at.')
+    !pickedItems.length && !context && task !== 'ask' ? t('Pick something for the AI to look at.')
     : info.needsQuestion && !question.trim() ? t('Type your question first.')
     : pickedItems.length > max ? (max === 1 ? t('For small steps, pick just one thing.') : t('Pick at most {max} things.', { max }))
     : tooBig ? t('That is a lot of text. Pick fewer or shorter notes — nothing gets cut off silently.')
@@ -127,6 +131,12 @@ function Assistant() {
 
       <section className="card stack-sm">
         <h2 className="label" id="pick-h">2. {task === 'ask' ? t("Include notes (optional)") : max === 1 ? t("Pick one thing") : t("Pick up to {max} things", { max })}</h2>
+        {context && (
+          <div className="picked-item">
+            <span className="grow"><span className="row-title">{context.label}</span><span className="row-meta">{t("🌤️ My Rhythm — only what you entered")}</span></span>
+            <button className="icon-btn small" aria-label={t("Leave out {title}", { title: context.label })} onClick={() => setContext(null)}><Icon name="close" size={18} /></button>
+          </div>
+        )}
         {pickedItems.length > 0 && (
           <ul className="plain-ul stack-tight" aria-label={t("Included")}>
             {pickedItems.map((i) => (
@@ -190,7 +200,7 @@ function Assistant() {
               <dt>{t("Sent to")}</dt><dd>{t("Claude by Anthropic (api.anthropic.com), directly from this device")}</dd>
               <dt>{t("Model")}</dt><dd>{AI_MODELS.find((m) => m.id === settings.aiModel)?.label}</dd>
               <dt>{t("Paid by")}</dt><dd>{t("Your own Anthropic account — each request may cost a little")}</dd>
-              <dt>{t("Includes")}</dt><dd>{pickedItems.length ? tn(pickedItems.length, '{n} note', '{n} notes') : t("No notes")}, {chars.toLocaleString(locale())} {t("characters. No photos, files or links.")}</dd>
+              <dt>{t("Includes")}</dt><dd>{context && <>{context.label}, </>}{pickedItems.length ? tn(pickedItems.length, '{n} note', '{n} notes') : t("No notes")}, {chars.toLocaleString(locale())} {t("characters. No photos, files or links.")}</dd>
             </dl>
           ) : (
             <p className="muted small">{t("Nothing is sent. This text goes to your clipboard; you decide where to paste it.")}</p>

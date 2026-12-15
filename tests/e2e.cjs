@@ -88,7 +88,7 @@ const ok = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAIL'}
   // Studios
   await p.goto('http://localhost:4173/#/modules')
   await p.screenshot({ path: S + '6-studios.png' })
-  ok('9 studios listed', (await p.locator('.module-card').count()) === 9)
+  ok('10 studios listed', (await p.locator('.module-card').count()) === 10)
   await p.goto('http://localhost:4173/#/modules/recipe')
   await p.getByRole('button', { name: 'Quick capture' }).click()
   ok('Capture inside a studio defaults to that studio', (await p.locator('select').inputValue()) === 'recipe')

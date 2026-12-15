@@ -65,6 +65,7 @@ export function Settings() {
       <Group title={t("Calm")}>
         <Toggle label={t("Focus mode")} hint={t("Home shows only the next step and today's 3. Hides the menu bar.")} checked={s.focus} onChange={set('focus')} />
         <Toggle label={t("Quiet mode")} hint={t("Hides counts and optional cards.")} checked={s.quiet} onChange={set('quiet')} />
+        <Toggle label={t("Check-in on Home")} hint={t("A quiet link to the optional daily check-in in My Rhythm.")} checked={s.checkinOnHome} onChange={set('checkinOnHome')} />
         <Toggle label={t("Show 'Coming up'")} hint={t("Your next trip on Home. Off by default.")} checked={s.showUpcoming} onChange={set('showUpcoming')} />
       </Group>
 

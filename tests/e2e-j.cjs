@@ -12,7 +12,7 @@ const axeRun = async (p) => {
   if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSrc })
   return p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => `${x.id}: ${x.nodes[0]?.html?.slice(0, 90)}`))
 }
-const T = '2026-12-14'
+const T = new Date().toLocaleDateString('sv-SE')
 const now = Date.now()
 let n = 0
 const it = (o) => ({ id: 'seed-' + (++n), status: 'active', createdAt: now - n * 1000, updatedAt: now - n * 1000, ...o })
@@ -46,7 +46,7 @@ const seed = (p) => p.evaluate(({ items, T }) => new Promise((res, rej) => {
 const ROUTES = [
   ['home', ''], ['studios', '#/modules'], ['inbox', '#/inbox'], ['later', '#/later'], ['settings', '#/settings'], ['data', '#/data'],
   ['ai', '#/modules/ai'], ['memory', '#/modules/memory'], ['brain', '#/modules/brain'], ['travel', '#/modules/travel'],
-  ['interior', '#/modules/interior'], ['recipe', '#/modules/recipe'], ['learning', '#/modules/learning'], ['entertainment', '#/modules/entertainment'], ['life', '#/modules/life'],
+  ['interior', '#/modules/interior'], ['recipe', '#/modules/recipe'], ['learning', '#/modules/learning'], ['entertainment', '#/modules/entertainment'], ['life', '#/modules/life'], ['rhythm', '#/modules/rhythm'],
   ['album', `#/modules/memory/albums/${ids.album}`], ['trip', `#/modules/travel/trips/${ids.trip}`], ['room', `#/modules/interior/rooms/${ids.room}`],
   ['recipe page', `#/modules/recipe/r/${ids.recipe}`], ['recipe edit', `#/modules/recipe/r/${ids.recipe}/edit`], ['goal', `#/modules/learning/goals/${ids.goal}`],
 ]

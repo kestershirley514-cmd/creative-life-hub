@@ -46,7 +46,7 @@ const seed = (p) => p.evaluate(({ items, T }) => new Promise((res, rej) => {
 const ROUTES = [
   ['home', ''], ['studios', '#/modules'], ['inbox', '#/inbox'], ['later', '#/later'], ['settings', '#/settings'], ['data', '#/data'],
   ['ai', '#/modules/ai'], ['memory', '#/modules/memory'], ['brain', '#/modules/brain'], ['travel', '#/modules/travel'],
-  ['interior', '#/modules/interior'], ['recipe', '#/modules/recipe'], ['learning', '#/modules/learning'], ['entertainment', '#/modules/entertainment'], ['life', '#/modules/life'],
+  ['interior', '#/modules/interior'], ['recipe', '#/modules/recipe'], ['learning', '#/modules/learning'], ['entertainment', '#/modules/entertainment'], ['life', '#/modules/life'], ['rhythm', '#/modules/rhythm'],
   ['album', `#/modules/memory/albums/${ids.album}`], ['trip', `#/modules/travel/trips/${ids.trip}`], ['room', `#/modules/interior/rooms/${ids.room}`],
   ['recipe page', `#/modules/recipe/r/${ids.recipe}`], ['recipe edit', `#/modules/recipe/r/${ids.recipe}/edit`], ['goal', `#/modules/learning/goals/${ids.goal}`],
 ]

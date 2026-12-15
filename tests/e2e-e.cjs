@@ -22,7 +22,7 @@ const axe = async (p, label) => {
 ;(async () => {
   const b = await chromium.launch()
   const ctx = await b.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, acceptDownloads: true })
-  const p = await ctx.newPage()
+  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date('2026-12-14T11:00:00'))
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await p.goto(U + '#/modules/memory')
@@ -143,7 +143,7 @@ const axe = async (p, label) => {
   await dl.saveAs(D + 'bk-e.json')
   const bk = JSON.parse(fs.readFileSync(D + 'bk-e.json', 'utf8'))
   ok('Backup excludes thumbnails (smaller file)', bk.media.every((m) => !('thumb' in m)))
-  const p2 = await (await b.newContext({ ...devices['iPhone 13'] })).newPage()
+  const p2 = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); await p2.clock.setFixedTime(new Date('2026-12-14T11:00:00'))
   await p2.goto(U + '#/data'); await p2.locator('input[type=file]').setInputFiles(D + 'bk-e.json')
   await p2.getByRole('button', { name: 'Add to this device' }).click(); await p2.getByText('Backup added').waitFor()
   await p2.goto(U + '#/modules/memory'); await p2.waitForTimeout(800)

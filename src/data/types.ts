@@ -1,11 +1,11 @@
 export type ModuleId =
   | 'ai' | 'memory' | 'brain' | 'travel' | 'interior'
-  | 'recipe' | 'learning' | 'entertainment' | 'life'
+  | 'recipe' | 'learning' | 'entertainment' | 'life' | 'rhythm'
 
 /** Where an item lives. 'inbox' = captured but not yet sorted. */
 export type Place = ModuleId | 'inbox'
 
-export type CaptureKind = 'thought' | 'task' | 'idea' | 'link' | 'photo' | 'note' | 'document' | 'memory' | 'album' | 'trip' | 'journal' | 'room' | 'recipe' | 'list' | 'goal' | 'media' | 'bucket' | 'project' | 'quote'
+export type CaptureKind = 'thought' | 'task' | 'idea' | 'link' | 'photo' | 'note' | 'document' | 'memory' | 'album' | 'trip' | 'journal' | 'room' | 'recipe' | 'list' | 'goal' | 'media' | 'bucket' | 'project' | 'quote' | 'habit' | 'routine' | 'reflection'
 
 /** active = normal, later = parking lot (no penalty), done = finished */
 export type ItemStatus = 'active' | 'later' | 'done'
@@ -89,6 +89,12 @@ export interface Item {
   platform?: string
   /** YYYY-MM-DD: when finished / done. */
   doneOn?: string
+  /** My Rhythm: routines belong to the morning or the evening. Habits use practiceDays for the days they happened. */
+  routineTime?: 'morning' | 'evening'
+  /** My Rhythm: reflection for a week or a month; `date` is the first day of that period. */
+  period?: 'week' | 'month'
+  /** My Rhythm: answers to the reflection questions, in question order. All optional. */
+  answers?: string[]
   status: ItemStatus
   createdAt: number
   updatedAt: number
@@ -131,6 +137,25 @@ export interface DayPlan {
   slots: (string | null)[]
   /** What's for dinner (Recipe Studio week plan). */
   meal?: Meal
+  /** Optional daily check-in. Each answer is optional; nothing is scored. */
+  checkin?: CheckIn
+  /** A rest day — rest counts. */
+  rest?: boolean
+  /** Routine steps ticked on this day: routine id → step ids. A new day starts fresh. */
+  routines?: Record<string, string[]>
+  /** Routines shown in their short version today. */
+  short?: string[]
+  /** Habits, routines or the check-in set aside for today ('checkin' for the check-in). Nothing carries over. */
+  skipped?: string[]
+}
+
+/** 1–5 on a gentle word scale (low … plenty). Never shown as a score. */
+export interface CheckIn {
+  energy?: number
+  mood?: number
+  focus?: number
+  /** "What would help today?" */
+  note?: string
 }
 
 export type TextSize = 's' | 'm' | 'l' | 'xl'
@@ -162,6 +187,8 @@ export interface Settings {
   aiModel: AiModel
   /** Interface language: 'auto' follows the device. */
   language: 'auto' | 'en' | 'nl'
+  /** A quiet link on Home to the optional daily check-in. */
+  checkinOnHome: boolean
 }
 
 export type AiProvider = 'copy' | 'claude'
@@ -184,4 +211,5 @@ export const DEFAULT_SETTINGS: Settings = {
   aiProvider: 'copy',
   aiModel: 'claude-opus-5-5',
   language: 'auto',
+  checkinOnHome: true,
 }

@@ -20,6 +20,10 @@ interface Store {
   items: Item[]
   settings: Settings
   plan: DayPlan
+  /** Every saved day (priorities, meals, check-ins, routines), by date. */
+  days: Record<string, DayPlan>
+  /** Change one day's record (check-in, routines, rest, skipped…). */
+  updateDay: (date: string, patch: Partial<DayPlan>) => Promise<void>
   /** Planned dinners by date. */
   meals: Record<string, Meal>
   setMeal: (date: string, meal: Meal | null) => Promise<void>
@@ -91,6 +95,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   settingsRef.current = settings
   const [plan, setPlan] = useState<DayPlan>(emptyPlan())
   const [yesterday, setYesterday] = useState<DayPlan | null>(null)
+  const [days, setDaysState] = useState<Record<string, DayPlan>>({})
+  const daysRef = useRef(days)
+  const putDay = useCallback((d: DayPlan) => { daysRef.current = { ...daysRef.current, [d.date]: d }; setDaysState(daysRef.current) }, [])
   const [meals, setMeals] = useState<Record<string, Meal>>({})
   const [toast, setToast] = useState<Toast | null>(null)
   const [captureOpen, setCaptureOpen] = useState(false)
@@ -127,6 +134,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPlan(today ?? emptyPlan())
       const allDays = await d.getAll('days')
       setMeals(Object.fromEntries(allDays.filter((x) => x.meal).map((x) => [x.date, x.meal!])))
+      daysRef.current = Object.fromEntries(allDays.map((x) => [x.date, x])); setDaysState(daysRef.current)
       setYesterday(yest ?? null)
       setReady(true)
   }, [])
@@ -202,7 +210,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const savePlan = useCallback(async (next: DayPlan) => {
     await persist(async () => (await db()).put('days', next))
     setPlan(next)
-  }, [persist])
+    putDay(next)
+  }, [persist, putDay])
 
   const capture = useCallback(async ({ text, kind, place, file }: CaptureInput) => {
     const now = Date.now()
@@ -360,6 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const next: DayPlan = { ...(existing?.date === date ? existing : emptyPlan(date)), meal: meal ?? undefined }
     await persist(async () => d.put('days', next))
     if (date === todayKey()) setPlan(next)
+    putDay(next)
     setMeals((prev) => {
       const copy = { ...prev }
       if (meal) copy[date] = meal
@@ -396,6 +406,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [persist])
 
+  const updateDay = useCallback(async (date: string, patch: Partial<DayPlan>) => {
+    const base = date === todayKey() && planRef.current.date === date ? planRef.current : daysRef.current[date] ?? emptyPlan(date)
+    const next: DayPlan = { ...base, ...patch, date }
+    if (date === todayKey()) { planRef.current = next; setPlan(next) }
+    putDay(next)
+    await persist(async () => (await db()).put('days', next))
+  }, [persist, putDay])
+
   const openCapture = useCallback((place?: Place) => {
     setCaptureDefaultPlace(place ?? 'inbox')
     setCaptureSeq((n) => n + 1)
@@ -405,7 +423,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const getMedia = useCallback(async (id: string) => (await db()).get('media', id), [])
 
   const value: Store = {
-    ready, items, settings, plan, meals, setMeal, yesterdayLeftovers, toast, captureOpen, captureDefaultPlace, captureSeq, openItemId, saveState,
+    ready, items, settings, plan, days, updateDay, meals, setMeal, yesterdayLeftovers, toast, captureOpen, captureDefaultPlace, captureSeq, openItemId, saveState,
     openCapture, closeCapture, capture, updateItem, setStatus, moveItem, deleteItem, setSlot, addPriorityText,
     bringOverLeftovers, updateSettings, showToast, dismissToast, openItem: setOpenItemId, getMedia, reload: load, createItem, attachFiles, removeMedia,
   }

@@ -1,6 +1,7 @@
 import { getLang, t } from '../i18n'
 import type { AiModel, Item } from '../data/types'
 import { placeInfo } from '../data/modules'
+import { reflectionQuestions } from '../data/rhythm'
 
 /**
  * Personal AI: everything here runs only when the person presses Send after reviewing
@@ -10,13 +11,18 @@ import { placeInfo } from '../data/modules'
 /** Set by "Ask Personal AI about this" so the AI page opens with that item already picked. */
 export const AI_PRESELECT = 'clh.ai-preselect'
 
-export type AiTask = 'steps' | 'summary' | 'ideas' | 'ask'
+export type AiTask = 'steps' | 'summary' | 'ideas' | 'ask' | 'coach'
+
+/** Set by My Rhythm: a summary of what the person entered, shown and removable before anything is sent. */
+export const AI_CONTEXT = 'clh.ai-context'
+export interface AiContext { label: string; text: string }
 
 export const AI_TASKS: { id: AiTask; label: string; hint: string; needsQuestion?: boolean; maxItems?: number }[] = [
   { id: 'steps', get label() { return t("Break into small steps") }, get hint() { return t("Turns one thing into tiny, doable steps.") }, maxItems: 1 },
   { id: 'summary', get label() { return t("Summarise") }, get hint() { return t("A short, calm summary of what you pick.") } },
   { id: 'ideas', get label() { return t("Give me ideas") }, get hint() { return t("A few gentle ideas or next moves.") } },
   { id: 'ask', get label() { return t("Ask a question") }, get hint() { return t("Ask anything about what you pick.") }, needsQuestion: true },
+  { id: 'coach', get label() { return t("Gentle coaching") }, get hint() { return t("A kind look at what you noted, with one small, optional next step. No scores, no diagnosis.") } },
 ]
 
 export const AI_MODELS: { id: AiModel; label: string }[] = [
@@ -42,15 +48,17 @@ const TASK_TEXT: Record<AiTask, string> = {
   get summary() { return t(TASK_EN.summary) },
   get ideas() { return t(TASK_EN.ideas) },
   get ask() { return t(TASK_EN.ask) },
+  get coach() { return t(TASK_EN.coach) },
 }
 const TASK_EN: Record<AiTask, string> = {
   steps: 'Break this into 3 to 7 tiny, concrete steps, each doable in about 10 minutes or less. Reply with only the steps, one per line, no numbering, no extra text.',
   summary: 'Summarise this in a few short lines. Keep it friendly.',
   ideas: 'Suggest up to 5 small, practical ideas or next moves. One per line.',
   ask: 'Answer the question below using these notes.',
+  coach: 'Be a gentle, supportive coach. Reflect back what you notice in a kind, non-judgemental way. Never score, diagnose or pressure; rest counts as a good choice. End with exactly one small, optional next step.',
 }
 
-const KIND_EN: Partial<Record<Item['kind'], string>> = { thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote' }
+const KIND_EN: Partial<Record<Item['kind'], string>> = { thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote', habit: 'Habit', routine: 'Routine', reflection: 'Reflection' }
 
 /** The exact plain text sent for one item: only these fields, nothing else. */
 export function itemText(i: Item): string {
@@ -62,12 +70,14 @@ export function itemText(i: Item): string {
   if (i.steps?.length) lines.push(`${t('Steps')}:\n${i.steps.map((s) => `- [${s.done ? 'x' : ' '}] ${s.text}`).join('\n')}`)
   if (i.ingredients?.length) lines.push(`${t('Ingredients')}:\n${i.ingredients.join('\n')}`)
   if (i.method?.length) lines.push(`${t('Method')}:\n${i.method.join('\n')}`)
+  if (i.answers?.some((a) => a?.trim())) lines.push(reflectionQuestions(i.period).map((q, n) => i.answers?.[n]?.trim() ? `${q}\n${i.answers[n].trim()}` : '').filter(Boolean).join('\n'))
   return lines.join('\n')
 }
 
-export function buildPrompt(task: AiTask, question: string, items: Item[]): { system: string; user: string } {
+export function buildPrompt(task: AiTask, question: string, items: Item[], context?: AiContext | null): { system: string; user: string } {
   const parts = [TASK_TEXT[task]]
   if (question.trim()) parts.push(`${task === 'ask' ? t('Question') : t('Extra wish')}: ${question.trim()}`)
+  if (context) parts.push(`${context.label}:\n${context.text}`)
   if (items.length) parts.push(t('My notes:') + '\n\n' + items.map(itemText).join('\n\n'))
   return { system: systemText(), user: parts.join('\n\n') }
 }

@@ -138,7 +138,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .next { background: var(--accent-soft); border-color: transparent; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .next .label { margin: 0; color: var(--text); opacity: .75; }
 .next-text { font-size: 1.15rem; font-weight: 550; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 10px; }
 .soft-note { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 10px; color: var(--text-muted); font-size: .9rem; }
 
 /* Today's 3 */
@@ -471,3 +471,14 @@ form.setting { flex-direction: column; align-items: stretch; }
 .ai-facts dd { margin: 0; }
 .pick-btn .row-meta { flex: none; }
 .picked-item .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== My Rhythm ===== */
+.full { width: 100%; }
+.btn-link.strong { color: var(--text); padding-left: 0; text-align: left; }
+.tick-row { display: flex; align-items: center; gap: 14px; min-height: var(--tap); }
+.is-done.tick-row .row-title { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.scale { border: 0; padding: 0; margin: 0; width: 100%; }
+.scale legend { padding: 0; }
+.scale .chips { margin-top: 8px; }
+.insight-list li { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.insight-list li:last-child { border-bottom: 0; padding-bottom: 0; }

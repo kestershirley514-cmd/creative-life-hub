@@ -18,6 +18,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'recipe', get name() { return t("Recipe Studio") }, icon: '🍝', hue: 'var(--hue-terracotta)', get blurb() { return t("Recipes, meal plans and shopping") } },
   { id: 'learning', get name() { return t("Learning Studio") }, icon: '📚', hue: 'var(--hue-sage)', get blurb() { return t("Goals, lessons and vocabulary") } },
   { id: 'entertainment', get name() { return t("Entertainment Studio") }, icon: '🎬', hue: 'var(--hue-plum)', get blurb() { return t("Films, series and books") } },
+  { id: 'rhythm', get name() { return t("My Rhythm") }, icon: '🌤️', hue: 'var(--hue-sage)', get blurb() { return t("Check-in, routines, habits and reflection") } },
   { id: 'life', get name() { return t("Life & Inspiration") }, icon: '🌱', hue: 'var(--hue-moss)', get blurb() { return t("Bucket list, hobbies and projects") } },
   { id: 'ai', get name() { return t("Personal AI") }, icon: '✨', hue: 'var(--hue-slate)', get blurb() { return t("Optional helper — off until you turn it on") } },
 ]
