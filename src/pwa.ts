@@ -14,8 +14,18 @@ export function startUpdates() {
     immediate: true,
     onRegisteredSW(_url, r) {
       reg = r
+      // A version that was left waiting by an older app: let it take over now.
+      r?.waiting?.postMessage({ type: 'SKIP_WAITING' })
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r?.update().catch(() => {}) })
     },
+  })
+  // When a new version takes control, reload once so the screen shows it (everything is saved as you go).
+  let reloading = false
+  const hadController = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return
+    reloading = true
+    window.location.reload()
   })
 }
 
@@ -23,7 +33,8 @@ export function startUpdates() {
 export async function checkForUpdate(): Promise<boolean> {
   if (!reg) return false
   await reg.update()
-  if (reg.installing || reg.waiting) return true
+  if (reg.waiting) { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); return true }
+  if (reg.installing) return true
   return new Promise((res) => {
     const done = (v: boolean) => { window.clearTimeout(to); res(v) }
     const to = window.setTimeout(() => done(false), 4000)

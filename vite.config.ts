@@ -36,6 +36,11 @@ export default defineConfig({
         // The Anthropic SDK is only needed to send (which needs a connection anyway): keep it out of the offline cache.
         globIgnores: ['**/sdk-*.js', '**/node.browser-*.js'],
         navigateFallback: `${base}index.html`,
+        // A new version takes over straight away instead of waiting until every window of the app is closed
+        // (on iPhone a home-screen app is rarely closed completely, so updates would never arrive).
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],
