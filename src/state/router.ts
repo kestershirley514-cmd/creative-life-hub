@@ -8,6 +8,7 @@ export type Route =
   | { name: 'trip'; id: string }
   | { name: 'room'; id: string }
   | { name: 'goal'; id: string }
+  | { name: 'session'; id: string }
   | { name: 'recipe'; id: string; edit: boolean }
   | { name: 'inbox' }
   | { name: 'later' }
@@ -23,6 +24,7 @@ export function parseHash(hash: string): Route {
       if (parts[1] === 'travel' && parts[2] === 'trips' && parts[3]) return { name: 'trip', id: parts[3] }
       if (parts[1] === 'interior' && parts[2] === 'rooms' && parts[3]) return { name: 'room', id: parts[3] }
       if (parts[1] === 'learning' && parts[2] === 'goals' && parts[3]) return { name: 'goal', id: parts[3] }
+      if (parts[1] === 'mindful' && parts[2] === 's' && parts[3]) return { name: 'session', id: parts[3] }
       if (parts[1] === 'recipe' && parts[2] === 'r' && parts[3]) return { name: 'recipe', id: parts[3], edit: parts[4] === 'edit' }
       return parts[1] ? { name: 'module', id: parts[1] } : { name: 'modules' }
     case 'inbox': return { name: 'inbox' }

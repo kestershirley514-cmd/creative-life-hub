@@ -120,3 +120,28 @@ Nieuwe studio **🌤️ Mijn Ritme** met drie tabbladen:
 **Tests**
 - `e2e-k.cjs`: 38/38 geslaagd.
 - Alle bestaande tests slagen nog. Twee testscripts gebruiken nu een vaste datum (14 december), omdat ze "Op deze dag" en reisdatums controleren.
+
+## Update: Mindful Moments
+
+Nieuwe, aparte studio **🪷 Mindful Moments**:
+- **9 sessies**, door mij geschreven voor deze app, in 7 soorten: ademhaling, meditatie, bodyscan, gronden, focus resetten, zelfcompassie en slapen.
+- Lengtes 1–5, 5–10 en 10–20 min, alleen als filter, nooit als doel.
+- **Volgen:**
+  - ademgids: begint pas als je op Beginnen drukt, en pauzeren kan altijd
+  - stap voor stap, in je eigen tempo, zonder timer
+  - alles lezen, ook zonder geluid
+- **Eigen audio**: je kunt een opname toevoegen met een stem die je fijn vindt.
+  - Licentie of toestemming, stem en bron worden erbij bewaard.
+  - Het bestand staat in IndexedDB en werkt offline.
+  - Je ziet hoeveel opslag het gebruikt, en verwijderen kan, met ongedaan maken.
+- **Speler**: afspelen/pauze, positie, resterende tijd, volume en de geschreven versie.
+- **Zacht achtergrondgeluid**: optioneel en standaard uit. Het wordt op het apparaat zelf gemaakt; er wordt niets gedownload.
+- Een korte melding (die je kunt wegklikken): alles is optioneel, stoppen mag altijd, het is geen behandeling.
+- Geen reeksen, scores, herinneringen of meldingen. Op Home staat er niets over.
+
+**Grens:** er zit geen ingesproken stem in de app. Ik kan geen echte menselijke stem opnemen, en de opdracht verbiedt nep- of AI-stemmen zonder licentie. De warme stem komt dus van een opname die je zelf toevoegt.
+
+**Tests**
+- `e2e-l.cjs`: 36/36 geslaagd, twee keer gedraaid.
+- Alle andere suites slagen.
+- Gerepareerd: een link in een melding had in donkere modus te weinig contrast, en knop-links zagen eruit als onderstreepte tekst.

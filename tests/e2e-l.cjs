@@ -1,0 +1,138 @@
+// Mindful Moments: library, filters, breathing + step guides, favourites, own audio (offline), player, delete/undo, backup, a11y.
+const { chromium, devices } = require('playwright')
+const fs = require('fs')
+const axeSrc = fs.readFileSync('/home/user/node_modules/axe-core/axe.min.js', 'utf8')
+const D = '/tmp/claude-0/s/180771750532/scratchpad/'
+const S = D + 'shots/'
+const U = 'http://localhost:4173/'
+const results = []
+const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`)
+const axeRun = async (p) => { if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSrc }); return p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => `${x.id}: ${x.nodes[0]?.html?.slice(0, 90)}`)) }
+const getAll = (p, store) => p.evaluate((store) => new Promise((res) => { const r = indexedDB.open('creative-life-hub'); r.onsuccess = () => { const q = r.result.transaction(store).objectStore(store).getAll(); q.onsuccess = () => { res(q.result); r.result.close() } } }), store)
+const axeAll = []
+const axe = async (p, name) => { const v = await axeRun(p); if (v.length) axeAll.push(`${name}: ${v.join('; ')}`) }
+
+;(async () => {
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+  const errors = []
+  const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'nl-NL', acceptDownloads: true })
+  const p = await ctx.newPage()
+  p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  await p.goto(U); await p.getByText('Volgende stap').waitFor()
+  ok('Nothing about meditation on Home (no reminders)', !/Mindful|meditatie/i.test(await p.locator('main').innerText()))
+  await p.goto(U + '#/modules'); await p.getByText('Mindful Moments').waitFor()
+  ok('Mindful Moments is its own studio', await p.getByText('Ademhaling, meditatie, rust en slaap').isVisible())
+  await p.getByText('Mindful Moments').click(); await p.getByRole('heading', { name: /Mindful Moments/ }).waitFor()
+  ok('Calm note: optional, stop any time, not a treatment', await p.getByText(/geen behandeling/).isVisible())
+  await axe(p, 'list'); await p.screenshot({ path: S + 'l-list.png', fullPage: true })
+  const all = await p.locator('main .list li').count()
+  ok('Varied library: 9 written sessions, 7 kinds', all === 9 && await p.locator('[aria-label="Soort"] .chip').count() === 8, `${all}`)
+  ok('No streaks, scores or targets', !/reeks|streak|score|doel|minuten vandaag/i.test(await p.locator('main').innerText()))
+  await p.getByRole('button', { name: /Ademhaling/ }).first().click()
+  ok('Filter by kind', await p.locator('main .list li').count() === 2)
+  await p.getByRole('button', { name: '10–20 min' }).click()
+  ok('Combined filter → calm empty state', await p.getByText('Nog niets bij deze keuze.').isVisible())
+  await p.getByRole('button', { name: 'Alles tonen' }).click()
+  await p.getByRole('button', { name: '10–20 min' }).click()
+  ok('Length filter (not a target)', await p.locator('main .list li').count() === 2)
+  await p.getByRole('button', { name: '10–20 min' }).click()
+  await p.getByRole('button', { name: 'Begrepen' }).click()
+  await p.reload(); await p.getByRole('heading', { name: /Mindful Moments/ }).waitFor()
+  ok('Note can be put away (stays away)', !(await p.getByText(/geen behandeling/).isVisible()))
+
+  // Breathing guide: starts only on press, can pause
+  await p.getByRole('link', { name: /Vierkant ademen/ }).click()
+  await p.getByText('Druk op start als je er klaar voor bent.').waitFor()
+  ok('Breathing guide waits for Start', true)
+  await p.getByRole('button', { name: 'Beginnen' }).click()
+  ok('Breathe in first', await p.locator('.breath .guide-text').innerText() === 'Adem in')
+  await p.waitForTimeout(4300)
+  ok('Then hold gently (user can skip)', await p.locator('.breath .guide-text').innerText() === 'Rustig vasthouden')
+  await p.getByRole('button', { name: 'Pauze' }).click()
+  ok('Pause any time', await p.getByText('Druk op start als je er klaar voor bent.').isVisible())
+  await p.waitForTimeout(400); await axe(p, 'breath')
+  // Step by step, own pace
+  await p.getByRole('radio', { name: 'Stap voor stap' }).click()
+  ok('Step guide: one step at a time', await p.getByText('Stap 1 van 5').isVisible())
+  for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'Volgende ›' }).click()
+  ok('Last step: no completion pressure', await p.getByText(/Blijf zo lang als je wilt/).isVisible())
+  await p.getByRole('radio', { name: 'Alles lezen' }).click()
+  ok('Read all (use without audio)', await p.locator('.guide-all li').count() === 5)
+  await p.getByRole('button', { name: '♡ Favoriet' }).click()
+  await p.getByRole('button', { name: 'Zacht geluid aanzetten' }).click()
+  ok('Optional soft background sound, off by default', await p.getByRole('button', { name: 'Zacht geluid uitzetten' }).isVisible())
+  await p.getByRole('button', { name: 'Zacht geluid uitzetten' }).click()
+  await p.screenshot({ path: S + 'l-session.png', fullPage: true })
+  await axe(p, 'session')
+  await p.getByRole('link', { name: 'Stoppen — terug naar Mindful Moments' }).click()
+  ok('Favourite shows at the top', await p.getByRole('heading', { name: '♥ Favorieten' }).waitFor({ timeout: 4000 }).then(() => true).catch(() => false))
+
+  // Own audio
+  await p.getByRole('button', { name: 'Audio toevoegen' }).click()
+  await p.locator('dialog input[type=file]').setInputFiles(D + 'calm-test.wav')
+  await p.getByText(/calm-test.wav/).waitFor()
+  ok('Name filled from the file', await p.locator('dialog').getByLabel('Naam').inputValue() === 'calm test')
+  await p.locator('dialog').getByLabel('Naam').fill('Avondrust met mijn stem')
+  await p.locator('dialog').getByLabel('Soort').selectOption('sleep')
+  await p.locator('dialog').getByLabel('Stem (optioneel)').fill('ik')
+  await p.locator('dialog').getByLabel('Geschreven versie (optioneel)').fill('Adem rustig. Laat de dag los.')
+  ok('License asked, default own recording', await p.locator('dialog').getByLabel('Licentie of toestemming').inputValue() === 'Own recording')
+  await axe(p, 'add sheet'); await p.screenshot({ path: S + 'l-add.png' })
+  await p.getByRole('button', { name: 'Bewaren op dit apparaat' }).click()
+  await p.getByText('Bewaard op dit apparaat — werkt offline').waitFor()
+  const it = (await getAll(p, 'items')).find((i) => i.kind === 'meditation')
+  const media = await getAll(p, 'media')
+  ok('Saved with license, voice and source metadata', it && it.audioLicense === 'Eigen opname' && it.narrator === 'ik' && it.medType === 'sleep', JSON.stringify({ l: it?.audioLicense }))
+  ok('Audio stored in IndexedDB', media.some((m) => m.itemId === it.id && /audio/.test(m.type)))
+  ok('Storage use shown', await p.getByText(/Audio op dit apparaat: \d/).isVisible())
+
+  // Offline playback
+  await ctx.setOffline(true)
+  await p.goto(U + '#/modules/mindful/s/' + it.id); await p.reload().catch(() => {})
+  await p.getByRole('heading', { name: 'Avondrust met mijn stem' }).waitFor({ timeout: 8000 })
+  await p.getByRole('button', { name: 'Afspelen' }).waitFor()
+  await p.waitForFunction(() => !document.querySelector('.player .play')?.disabled)
+  await p.getByRole('button', { name: 'Afspelen' }).click()
+  await p.waitForTimeout(1200)
+  ok('Plays offline from this device', await p.getByRole('button', { name: 'Pauze' }).isVisible())
+  const t = await p.evaluate(() => document.querySelector('audio').currentTime)
+  ok('Time moves while playing', t > 0.3, String(t))
+  await p.getByRole('button', { name: 'Pauze' }).click()
+  await p.getByLabel('Positie').fill('3')
+  ok('Seek + remaining time', /nog 0:0[12]/.test(await p.locator('.player').innerText()), await p.locator('.player p.small').innerText())
+  await p.getByLabel('Volume', { exact: true }).fill('0.5')
+  ok('Volume control', await p.evaluate(() => document.querySelector('audio').volume) === 0.5)
+  ok('Metadata shown', await p.getByText('Stem: ik · Licentie: Eigen opname').isVisible())
+  await p.getByRole('button', { name: /Geschreven versie/ }).click()
+  ok('Written version available', await p.getByText('Adem rustig. Laat de dag los.').isVisible())
+  await axe(p, 'player'); await p.screenshot({ path: S + 'l-player.png', fullPage: true })
+  await ctx.setOffline(false)
+
+  // Backup includes audio + metadata
+  await p.goto(U + '#/data'); await p.reload()
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Back-up downloaden' }).click()])
+  const bk = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'))
+  ok('Backup includes the audio and its license', bk.media.some((m) => /audio/.test(m.type)) && bk.items.some((i) => i.audioLicense === 'Eigen opname'))
+
+  // Explicit delete, with undo
+  await p.goto(U + '#/modules/mindful'); await p.reload(); await p.getByRole('heading', { name: /Mindful Moments/ }).waitFor()
+  await p.getByRole('button', { name: /Avondrust met mijn stem van dit apparaat verwijderen/ }).click()
+  ok('Delete removes the audio', !(await getAll(p, 'media')).some((m) => /audio/.test(m.type)))
+  await p.getByRole('button', { name: 'Ongedaan maken' }).click(); await p.waitForTimeout(400)
+  ok('Undo brings it back', (await getAll(p, 'media')).some((m) => /audio/.test(m.type)))
+
+  ok('axe WCAG A/AA on all Mindful screens', axeAll.length === 0, axeAll.join(' | '))
+  // Small phone + XL
+  const c2 = await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, locale: 'nl-NL' }); const p2 = await c2.newPage()
+  await p2.goto(U); await p2.getByText('Volgende stap').waitFor()
+  await p2.evaluate(() => new Promise((res) => { const r = indexedDB.open('creative-life-hub'); r.onsuccess = () => { const tx = r.result.transaction('settings', 'readwrite'); const st = tx.objectStore('settings'); const g = st.get('main'); g.onsuccess = () => st.put({ ...(g.result || {}), textSize: 'xl' }, 'main'); tx.oncomplete = () => { r.result.close(); res() } } }))
+  const over = []
+  for (const h of ['#/modules/mindful', '#/modules/mindful/s/box-breathing', '#/modules/mindful/s/wind-down']) { await p2.goto(U + h); await p2.reload(); await p2.waitForTimeout(300); const sw = await p2.evaluate(() => document.documentElement.scrollWidth); if (sw > 320) over.push(`${h} ${sw}`) }
+  ok('No sideways scrolling at 320px + XL', over.length === 0, over.join(', '))
+  await c2.close()
+  const c3 = await b.newContext({ ...devices['iPhone 13'], locale: 'en-US' }); const p3 = await c3.newPage(); await p3.goto(U + '#/modules/mindful/s/three-breaths')
+  ok('English works too', await p3.getByRole('heading', { name: 'Three calm breaths' }).waitFor({ timeout: 5000 }).then(() => true).catch(() => false))
+  await c3.close()
+  ok('No console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+  console.log(results.join('\n')); await b.close()
+})()

@@ -16,6 +16,7 @@ import { EntertainmentStudio } from './EntertainmentStudio'
 import { LifeStudio } from './LifeStudio'
 import { PersonalAI } from './PersonalAI'
 import { RhythmStudio } from './RhythmStudio'
+import { MindfulStudio } from './MindfulStudio'
 
 export function Modules() {
   const { items, settings } = useStore()
@@ -60,6 +61,7 @@ export function ModuleView({ id }: { id: string }) {
   if (id === 'recipe') return <RecipeStudio />
   if (id === 'learning') return <LearningStudio />
   if (id === 'rhythm') return <RhythmStudio />
+  if (id === 'mindful') return <MindfulStudio />
   if (id === 'entertainment') return <EntertainmentStudio />
   if (id === 'life') return <LifeStudio />
 

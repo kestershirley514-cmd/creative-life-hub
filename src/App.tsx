@@ -12,6 +12,7 @@ import { TripView } from './screens/TravelStudio'
 import { RoomView } from './screens/InteriorStudio'
 import { RecipeView } from './screens/RecipeStudio'
 import { GoalView } from './screens/LearningStudio'
+import { SessionView } from './screens/MindfulStudio'
 import { Inbox, Later } from './screens/Lists'
 import { Settings } from './screens/Settings'
 import { Data } from './screens/Data'
@@ -44,6 +45,7 @@ function Screens() {
       {route.name === 'trip' && <TripView id={route.id} />}
       {route.name === 'room' && <RoomView id={route.id} />}
       {route.name === 'goal' && <GoalView id={route.id} />}
+      {route.name === 'session' && <SessionView id={route.id} />}
       {route.name === 'recipe' && <RecipeView id={route.id} edit={route.edit} />}
       {route.name === 'inbox' && <Inbox />}
       {route.name === 'later' && <Later />}

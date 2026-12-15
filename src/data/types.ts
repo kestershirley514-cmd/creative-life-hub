@@ -1,11 +1,11 @@
 export type ModuleId =
   | 'ai' | 'memory' | 'brain' | 'travel' | 'interior'
-  | 'recipe' | 'learning' | 'entertainment' | 'life' | 'rhythm'
+  | 'recipe' | 'learning' | 'entertainment' | 'life' | 'rhythm' | 'mindful'
 
 /** Where an item lives. 'inbox' = captured but not yet sorted. */
 export type Place = ModuleId | 'inbox'
 
-export type CaptureKind = 'thought' | 'task' | 'idea' | 'link' | 'photo' | 'note' | 'document' | 'memory' | 'album' | 'trip' | 'journal' | 'room' | 'recipe' | 'list' | 'goal' | 'media' | 'bucket' | 'project' | 'quote' | 'habit' | 'routine' | 'reflection'
+export type CaptureKind = 'thought' | 'task' | 'idea' | 'link' | 'photo' | 'note' | 'document' | 'memory' | 'album' | 'trip' | 'journal' | 'room' | 'recipe' | 'list' | 'goal' | 'media' | 'bucket' | 'project' | 'quote' | 'habit' | 'routine' | 'reflection' | 'meditation'
 
 /** active = normal, later = parking lot (no penalty), done = finished */
 export type ItemStatus = 'active' | 'later' | 'done'
@@ -27,6 +27,8 @@ export interface Word {
   /** Times practised. */
   seen: number
 }
+
+export type MedType = 'meditation' | 'breathing' | 'bodyscan' | 'sleep' | 'focus' | 'grounding' | 'kindness'
 
 export type EntType = 'film' | 'series' | 'book' | 'podcast' | 'game'
 export type EntState = 'want' | 'now' | 'done'
@@ -95,6 +97,15 @@ export interface Item {
   period?: 'week' | 'month'
   /** My Rhythm: answers to the reflection questions, in question order. All optional. */
   answers?: string[]
+  /** Mindful Moments: the person's own (or licensed) audio session. */
+  medType?: MedType
+  /** Rough length in minutes — a guide, never a target. */
+  minutes?: number
+  narrator?: string
+  /** Where the audio comes from, e.g. "My own recording" or a website. */
+  audioSource?: string
+  /** License or permission, e.g. "Own recording", "CC BY 4.0", "Bought, personal use". */
+  audioLicense?: string
   status: ItemStatus
   createdAt: number
   updatedAt: number
@@ -189,6 +200,8 @@ export interface Settings {
   language: 'auto' | 'en' | 'nl'
   /** A quiet link on Home to the optional daily check-in. */
   checkinOnHome: boolean
+  /** Mindful Moments favourites: built-in session ids and own audio item ids. */
+  mindfulFavorites: string[]
 }
 
 export type AiProvider = 'copy' | 'claude'
@@ -212,4 +225,5 @@ export const DEFAULT_SETTINGS: Settings = {
   aiModel: 'claude-opus-5-5',
   language: 'auto',
   checkinOnHome: true,
+  mindfulFavorites: [],
 }

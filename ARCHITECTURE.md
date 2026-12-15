@@ -18,7 +18,7 @@ One private, colorful-but-calm, mobile-first PWA with nine modules. The app shou
 ## Visual direction
 Soft, warm, muted base colors with a few cheerful accents. Colorful and playful through illustrations and small details, not through many competing bright panels. Strong contrast for text. Avoid busy backgrounds, excessive badges, animated decoration and infinite feeds.
 
-## Nine modules
+## Ten modules
 1. Personal AI — optional, user-triggered assistant; selected sources only.
 2. Memory Studio — private albums, photos, stories and timeline.
 3. My Second Brain — notes, ideas, links, tags, documents and search.
@@ -28,6 +28,18 @@ Soft, warm, muted base colors with a few cheerful accents. Colorful and playful 
 7. Learning Studio — goals, short lessons, vocabulary and progress.
 8. Entertainment Studio — films, series, books, watch/read lists and ratings.
 9. Life & Inspiration — bucketlist, hobbies, goals and creative projects.
+10. Mindful Moments — a standalone, calm guided-meditation and breathing space with a warm human voice and a mix of meditation types.
+
+## Mindful Moments module
+- Visual identity: warm, quiet and uncluttered; a distinct space without task lists, productivity metrics or reminders.
+- Voice preference: warm, gentle human narration. Use recorded or properly licensed audio; do not assume an AI voice is available or generate speech automatically.
+- Content mix: guided meditations, breathing exercises, body scans, sleep and wind-down sessions, focus resets, grounding, and self-compassion.
+- Offer short and longer sessions (for example 1–5, 5–10 and 10–20 minutes) without presenting duration as a target.
+- Simple player: play/pause, seek, volume, remaining time, optional background ambience, and clear exit. No streaks, scores, forced completion or push notifications.
+- Let the user save favorites and optionally download audio for offline use. Store downloaded audio locally in IndexedDB; show storage use and allow explicit deletion.
+- Provide a text transcript or written guidance when available, plus an option to use the module without audio.
+- Audio must be original, user-provided or appropriately licensed. Track source and license metadata. Do not scrape or embed third-party audio. External streaming links, if added later, must be clearly marked as external and require internet.
+- Include a brief note that meditation is optional and users can stop or switch exercises if uncomfortable. Do not make medical or therapeutic claims.
 
 ## Shared home
 - Greeting and calm overview.
@@ -60,7 +72,8 @@ F. Travel Studio.
 G. Interior and Recipe Studio.
 H. Learning, Entertainment and Life & Inspiration.
 I. Optional Personal AI.
-J. Mobile, offline, accessibility, ADHD UX and backup testing.
+J. Mindful Moments and audio playback, offline downloads and licensing metadata.
+K. Mobile, offline, accessibility, ADHD UX and backup testing.
 
 ## Acceptance criteria
 - Home screen is calm and understandable at a glance.
@@ -71,3 +84,4 @@ J. Mobile, offline, accessibility, ADHD UX and backup testing.
 - All modules work with local storage; offline core flows.
 - Export/import preserves records and media.
 - AI is opt-in and requires per-action confirmation.
+- Mindful Moments supports warm human narration, a varied meditation library and offline playback for locally stored audio.

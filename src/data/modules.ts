@@ -20,6 +20,7 @@ export const MODULES: ModuleInfo[] = [
   { id: 'entertainment', get name() { return t("Entertainment Studio") }, icon: '🎬', hue: 'var(--hue-plum)', get blurb() { return t("Films, series and books") } },
   { id: 'rhythm', get name() { return t("My Rhythm") }, icon: '🌤️', hue: 'var(--hue-sage)', get blurb() { return t("Check-in, routines, habits and reflection") } },
   { id: 'life', get name() { return t("Life & Inspiration") }, icon: '🌱', hue: 'var(--hue-moss)', get blurb() { return t("Bucket list, hobbies and projects") } },
+  { id: 'mindful', get name() { return t("Mindful Moments") }, icon: '🪷', hue: 'var(--hue-lavender)', get blurb() { return t("Breathing, meditation, rest and sleep") } },
   { id: 'ai', get name() { return t("Personal AI") }, icon: '✨', hue: 'var(--hue-slate)', get blurb() { return t("Optional helper — off until you turn it on") } },
 ]
 

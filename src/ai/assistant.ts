@@ -58,7 +58,7 @@ const TASK_EN: Record<AiTask, string> = {
   coach: 'Be a gentle, supportive coach. Reflect back what you notice in a kind, non-judgemental way. Never score, diagnose or pressure; rest counts as a good choice. End with exactly one small, optional next step.',
 }
 
-const KIND_EN: Partial<Record<Item['kind'], string>> = { thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote', habit: 'Habit', routine: 'Routine', reflection: 'Reflection' }
+const KIND_EN: Partial<Record<Item['kind'], string>> = { thought: 'Thought', task: 'Task', idea: 'Idea', link: 'Link', photo: 'Photo', note: 'Note', document: 'Document', memory: 'Memory', album: 'Album', trip: 'Trip', journal: 'Journal', room: 'Room', recipe: 'Recipe', list: 'List', goal: 'Goal', media: 'Watch & read', bucket: 'Bucket list', project: 'Project', quote: 'Quote', habit: 'Habit', routine: 'Routine', reflection: 'Reflection', meditation: 'Meditation' }
 
 /** The exact plain text sent for one item: only these fields, nothing else. */
 export function itemText(i: Item): string {
