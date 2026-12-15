@@ -44,7 +44,7 @@ const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); retur
   ok('Check-in summary in words', await p.getByText('Energie: Goed · Stemming: Licht').isVisible())
   let days = await getAll(p, 'days'); const td = days.find((d) => d.date === key(new Date()))
   ok('Check-in saved in IndexedDB (today)', td?.checkin?.energy === 4 && td?.checkin?.mood === 5 && td?.checkin?.note === 'Even naar buiten', JSON.stringify(td?.checkin))
-  await p.goto(U); ok('Home shows check-in done', await p.getByText('vandaag gedaan 🌿').isVisible())
+  await p.goto(U); ok('Home shows check-in done', await p.getByText('vandaag gedaan 🌿').waitFor({ timeout: 5000 }).then(() => true, () => false))
   await p.goto(U + '#/modules/rhythm')
 
   // Routine: create from example, tick, short version, skip

@@ -30,7 +30,7 @@ export function Modules() {
           return (
             <li key={m.id}>
               <a className="module-card" href={`#/modules/${m.id}`} style={{ ['--accent' as string]: m.hue }}>
-                {settings.illustrations ? <StudioArt id={m.id} /> : <span className="module-icon" aria-hidden="true">{m.icon}</span>}
+                <StudioArt id={m.id} />
                 <span className="grow">
                   <span className="row-title">{m.name}</span>
                   <span className="row-meta">{m.blurb}</span>

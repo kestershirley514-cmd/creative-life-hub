@@ -1,4 +1,4 @@
-import { StudioBanner } from './StudioArt'
+import { StudioArt, StudioBanner } from './StudioArt'
 import { t } from '../i18n'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
@@ -49,14 +49,18 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
 
 export function PageHeader({ title, back, art, children }: { title: string; back?: string; art?: string; children?: ReactNode }) {
   const { settings } = useStore()
+  const banner = !!art && settings.illustrations && !settings.focus
+  // Studio pages: the palette drawing replaces the colourful emoji in the title.
+  const shown = art ? title.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '') : title
   return (
     <>
       <header className="page-head">
         {back && <a className="icon-btn" href={back} aria-label={t("Back")}><Icon name="back" /></a>}
-        <h1>{title}</h1>
+        {art && !banner && <StudioArt id={art} size={36} />}
+        <h1>{shown}</h1>
         {children}
       </header>
-      {art && settings.illustrations && !settings.focus && <StudioBanner id={art} moving={settings.artMotion} />}
+      {banner && <StudioBanner id={art!} moving={settings.artMotion} />}
     </>
   )
 }
