@@ -1,15 +1,16 @@
 import { StudioArt } from '../components/StudioArt'
-import { locale, t } from '../i18n'
-import { useMemo, useState, type ReactNode } from 'react'
+import { locale, t, tn } from '../i18n'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { PageHeader } from '../components/AppShell'
 import { Attachments } from '../components/Attachments'
+import { Thumb } from '../components/Thumb'
 import { PhotoGrid } from '../components/Photos'
 import { Icon } from '../components/Icon'
 import { uid, todayKey } from '../data/db'
 import { dayList, fmtDay, fmtRange, tripTiming } from '../data/dates'
 import { go } from '../state/router'
-import type { Expense, ExpenseCategory, Item, PlanEntry, Step } from '../data/types'
+import type { Expense, ExpenseCategory, Item, PhotoTask, PlanEntry, Step } from '../data/types'
 
 const tripLast = (tk: Item) => tk.endDate ?? tk.date ?? ''
 
@@ -103,9 +104,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="stack-tight"><h2 className="label">{title}</h2>{children}</section>
 }
 
-type Tab = 'plan' | 'packing' | 'budget' | 'journal' | 'files'
+type Tab = 'plan' | 'photos' | 'packing' | 'budget' | 'journal' | 'files'
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'plan', get label() { return t("Plan") } }, { id: 'packing', get label() { return t("Packing") } }, { id: 'budget', get label() { return t("Budget") } },
+  { id: 'plan', get label() { return t("Plan") } }, { id: 'photos', get label() { return t("Photo list") } }, { id: 'packing', get label() { return t("Packing") } }, { id: 'budget', get label() { return t("Budget") } },
   { id: 'journal', get label() { return t("Journal") } }, { id: 'files', get label() { return t("Files") } },
 ]
 
@@ -140,13 +141,14 @@ export function TripView({ id }: { id: string }) {
       </div>
       <div id="trip-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === 'plan' && <PlanTab trip={trip} />}
+        {tab === 'photos' && <PhotoListTab trip={trip} />}
         {tab === 'packing' && <PackingTab trip={trip} />}
         {tab === 'budget' && <BudgetTab trip={trip} />}
         {tab === 'journal' && <JournalTab trip={trip} />}
         {tab === 'files' && (
           <div className="stack-sm">
             <p className="muted small">{t("Tickets, bookings, insurance — kept on this device, available offline.")}</p>
-            <Attachments item={trip} showAdd />
+            <Attachments item={{ ...trip, mediaIds: (trip.mediaIds ?? []).filter((m) => !trip.photoList?.some((p) => p.mediaId === m)) }} showAdd />
           </div>
         )}
       </div>
@@ -414,6 +416,95 @@ function JournalTab({ trip }: { trip: Item }) {
           </button>
         </article>
       ))}
+    </div>
+  )
+}
+
+/* ---------- Photo list: small photo assignments, ticked off with your own photo ---------- */
+
+const PHOTO_IDEAS = () => [
+  t('Something you only see here'), t('A door or window with character'), t('A close-up of food you never had before'),
+  t('Golden hour light'), t('A detail: texture, pattern or shadow'), t('A reflection in water or glass'),
+  t('A road that disappears into the landscape'), t('A quiet moment'), t('Something in your favourite colour'),
+  t('A place from an unusual height: very low or very high'),
+]
+
+function PhotoListTab({ trip }: { trip: Item }) {
+  const { updateItem, attachFiles, removeMedia } = useStore()
+  const list = trip.photoList ?? []
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const target = useRef<string | null>(null)
+  const save = (next: PhotoTask[]) => updateItem(trip.id, { photoList: next })
+  const taken = list.filter((p) => p.done).length
+
+  const addPhoto = async (file?: File) => {
+    const id = target.current
+    if (!file || !id) return
+    setBusy(id)
+    try {
+      const { ids } = await attachFiles(trip.id, [file])
+      // updateItem reads the freshest version, so the new photo stays attached.
+      if (ids[0]) await save(list.map((p) => (p.id === id ? { ...p, mediaId: ids[0], done: true } : p)))
+    } finally { setBusy(null); if (input.current) input.current.value = '' }
+  }
+  const removePhoto = async (p: PhotoTask) => {
+    if (!p.mediaId) return
+    await removeMedia(trip.id, p.mediaId) // its Undo brings the photo and the tick back
+    await save(list.map((x) => (x.id === p.id ? { ...x, mediaId: undefined, done: false } : x)))
+  }
+  const addIdeas = () => {
+    const have = new Set(list.map((p) => p.text))
+    save([...list, ...PHOTO_IDEAS().filter((x) => !have.has(x)).map((x) => ({ id: uid(), text: x, done: false }))])
+  }
+
+  return (
+    <div className="stack">
+      <p className="muted small">{t('Photo moments to look forward to — not a must. Tick one off by adding your photo, or just tick it.')}</p>
+      {list.length > 0 && <p className="small"><strong>{tn(taken, '{n} photo moment caught', '{n} photo moments caught')}</strong> {t('of {total}', { total: list.length })}</p>}
+      <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => addPhoto(e.target.files?.[0])} />
+      {list.length === 0 && (
+        <div className="empty stack-sm">
+          <p>{t('No photo moments yet. Add your own, or start with a few ideas.')}</p>
+          <button className="btn" onClick={addIdeas}>{t('Add 10 ideas')}</button>
+        </div>
+      )}
+      <ul className="photo-list">
+        {list.map((p) => (
+          <li key={p.id} className={`photo-task card${p.done ? ' done' : ''}`}>
+            <label className="photo-task-head">
+              <input type="checkbox" checked={p.done} onChange={() => save(list.map((x) => (x.id === p.id ? { ...x, done: !x.done } : x)))} />
+              <span>
+                <span className="plan-head">{p.text}</span>
+                {p.hint && <span className="plan-detail">{p.hint}</span>}
+              </span>
+            </label>
+            {p.mediaId ? (
+              <div className="photo-task-photo">
+                <Thumb mediaId={p.mediaId} large />
+                <button className="btn-link small" onClick={() => removePhoto(p)}>{t('Remove photo')}</button>
+              </div>
+            ) : (
+              <div className="row-actions">
+                <button className="btn small-btn" disabled={busy === p.id} onClick={() => { target.current = p.id; input.current?.click() }}>
+                  {busy === p.id ? t('Saving…') : t('Add photo')}
+                </button>
+                <button className="icon-btn small" aria-label={t('Remove {text}', { text: p.text })} onClick={() => save(list.filter((x) => x.id !== p.id))}>×</button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form className="card stack-sm" onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; save([...list, { id: uid(), text: text.trim(), done: false }]); setText('') }}>
+        <label className="field full-w"><span>{t('Add a photo moment')}</span>
+          <input className="input" placeholder={t('e.g. A toucan in the morning light')} value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+        <div className="row-actions">
+          <button className="btn primary" type="submit" disabled={!text.trim()}>{t('Add')}</button>
+          {list.length > 0 && <button type="button" className="btn-link" onClick={addIdeas}>{t('Add 10 ideas')}</button>}
+        </div>
+      </form>
     </div>
   )
 }

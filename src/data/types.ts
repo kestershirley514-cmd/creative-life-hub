@@ -61,6 +61,8 @@ export interface Item {
   parentId?: string
   /** Trip plan: activities on a day, or ideas/places without a day yet. */
   itinerary?: PlanEntry[]
+  /** Trip photo list: little photo assignments to look forward to. A photo ticks it off; no score. */
+  photoList?: PhotoTask[]
   /** Trip packing checklist. */
   packing?: Step[]
   /** Trip budget (optional). */
@@ -109,6 +111,16 @@ export interface Item {
   status: ItemStatus
   createdAt: number
   updatedAt: number
+}
+
+export interface PhotoTask {
+  id: string
+  text: string
+  /** Optional where/when or a small photo tip. */
+  hint?: string
+  /** The photo that ticks it off (stored in media, listed in the trip's mediaIds). */
+  mediaId?: string
+  done: boolean
 }
 
 export interface PlanEntry {

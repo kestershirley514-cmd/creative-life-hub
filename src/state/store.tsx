@@ -53,7 +53,7 @@ interface Store {
   reload: () => Promise<void>
   createItem: (partial: Pick<Item, 'place' | 'kind' | 'title'> & Partial<Item>) => Promise<Item>
   /** Returns the 'date taken' of any photos, oldest first. */
-  attachFiles: (itemId: string, files: File[]) => Promise<{ dates: string[] }>
+  attachFiles: (itemId: string, files: File[]) => Promise<{ dates: string[]; ids: string[] }>
   removeMedia: (itemId: string, mediaId: string) => Promise<void>
 }
 
@@ -260,7 +260,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const attachFiles = useCallback(async (itemId: string, files: File[]) => {
     // Read from storage if the item was created a moment ago and state hasn't caught up yet.
     const cur = itemsRef.current.find((i) => i.id === itemId) ?? await (await db()).get('items', itemId)
-    if (!cur || !files.length) return { dates: [] as string[] }
+    if (!cur || !files.length) return { dates: [] as string[], ids: [] as string[] }
     const now = Date.now()
     const dates: string[] = []
     const media: Media[] = []
@@ -277,7 +277,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await tx.done
     })
     setItems((prev) => [next, ...prev.filter((i) => i.id !== itemId)])
-    return { dates: dates.sort() }
+    return { dates: dates.sort(), ids: media.map((m) => m.id) }
   }, [persist, setItems])
 
   const removeMedia = useCallback(async (itemId: string, mediaId: string) => {
