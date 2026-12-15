@@ -145,3 +145,20 @@ Nieuwe, aparte studio **🪷 Mindful Moments**:
 - `e2e-l.cjs`: 36/36 geslaagd, twee keer gedraaid.
 - Alle andere suites slagen.
 - Gerepareerd: een link in een melding had in donkere modus te weinig contrast, en knop-links zagen eruit als onderstreepte tekst.
+
+## Update: Voorlezen met de stem van je telefoon
+
+- In elke sessie staat een knop **🔈 Voorlezen**. Die gebruikt de computerstem van je eigen apparaat, en dat staat er eerlijk bij: het is geen opname.
+- Het begint pas als jij drukt.
+  - Tussen de stappen zit een rustige pauze; hoe lang hangt af van het soort sessie.
+  - Je kunt pauzeren, verdergaan en stoppen.
+  - Ga je weg uit de sessie, dan stopt het voorlezen meteen.
+- Onder "Stem en tempo" (ingeklapt) kies je de stem, het spreektempo en de pauzelengte. Die keuze wordt onthouden.
+- De warmste stemmen (verbeterd, premium of natural) staan bovenaan en hebben een ★. Er staat een tip bij om op de iPhone gratis een betere Nederlandse stem te downloaden.
+- Bij je eigen audio zonder bestand kan de geschreven versie ook worden voorgelezen.
+
+**Tests**
+- `e2e-m.cjs`: 18/18 geslaagd. Daarbij is de stem gesimuleerd, want de testbrowser heeft geen echte stemmen.
+- De andere suites slagen nog.
+
+**Grens:** hoe de stem klinkt, hangt af van je telefoon. Op een echt toestel heb ik het niet beluisterd.

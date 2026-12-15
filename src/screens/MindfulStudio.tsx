@@ -5,6 +5,7 @@ import { PageHeader } from '../components/AppShell'
 import { Sheet } from '../components/Sheet'
 import { Icon } from '../components/Icon'
 import { formatBytes } from '../data/backup'
+import { PAUSE_BY_TYPE, ReadAloud } from '../components/ReadAloud'
 import { LENGTHS, LICENSE_CHOICES, MED_TYPES, SESSIONS, fmtTime, medType, sessionById, type BreathPhase, type Length, type Session } from '../data/mindful'
 import type { Item, MedType } from '../data/types'
 
@@ -221,6 +222,7 @@ function BuiltIn({ s }: { s: Session }) {
   return (
     <>
       <p>{s.intro}</p>
+      <ReadAloud key={s.id} parts={[`${s.title}. ${s.intro}`, ...s.steps]} pauseSeconds={PAUSE_BY_TYPE[s.type] ?? 7} />
       <div className="segmented wide" role="radiogroup" aria-label={t('How to follow')}>
         {s.breath && <button role="radio" aria-checked={mode === 'breath'} className={mode === 'breath' ? 'on' : ''} onClick={() => setMode('breath')}>{t('Breathing guide')}</button>}
         <button role="radio" aria-checked={mode === 'steps'} className={mode === 'steps' ? 'on' : ''} onClick={() => setMode('steps')}>{t('Step by step')}</button>
@@ -229,7 +231,7 @@ function BuiltIn({ s }: { s: Session }) {
       {mode === 'breath' && s.breath && <BreathGuide phases={s.breath} />}
       {mode === 'steps' && <StepGuide steps={s.steps} />}
       {mode === 'all' && <ol className="card guide-all">{s.steps.map((x, n) => <li key={n}>{x}</li>)}</ol>}
-      <p className="muted small">{t('Written for this app. There is no recording for this one — you can read it, or add your own recording below the list.')}</p>
+      <p className="muted small">{t('Written for this app. There is no recording of a human voice for this one — you can read it, let your device read it aloud, or add your own recording below the list.')}</p>
     </>
   )
 }
@@ -324,6 +326,7 @@ function OwnAudio({ item }: { item: Item }) {
         <>
           <button className="disclosure" aria-expanded={showText} onClick={() => setShowText(!showText)}>{t('Written version')} <span aria-hidden="true">{showText ? '▴' : '▾'}</span></button>
           {showText && <div className="card ai-text">{item.notes}</div>}
+          {missing && <ReadAloud parts={item.notes.split(/\n+/).map((x) => x.trim()).filter(Boolean)} pauseSeconds={PAUSE_BY_TYPE[item.medType ?? 'meditation'] ?? 7} />}
         </>
       )}
     </>
