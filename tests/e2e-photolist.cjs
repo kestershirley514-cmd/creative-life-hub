@@ -30,7 +30,7 @@ let pass = 0, fail = 0; const ok = (n, v, x = '') => { console.log(`${v ? 'PASS'
   ok('axe WCAG A/AA', v.length === 0, v.join(' | '))
   await p.getByRole('button', { name: 'Foto verwijderen' }).click(); await p.waitForTimeout(300)
   ok('Remove photo unticks', (await p.locator('.photo-task img.thumb').count()) === 0 && !(await p.locator('.photo-task input[type=checkbox]').first().isChecked()))
-  await p.getByRole('button', { name: 'Ongedaan maken' }).click(); await p.waitForTimeout(500)
+  await p.getByRole('button', { name: 'Ongedaan maken', exact: true }).click(); await p.waitForTimeout(500)
   ok('Undo brings photo and tick back', (await p.locator('.photo-task img.thumb').count()) === 1 && await p.locator('.photo-task input[type=checkbox]').first().isChecked())
   await p.locator('.photo-task').nth(2).locator('input[type=checkbox]').check()
   ok('Tick without a photo also works', /2 fotomomenten vastgelegd/.test(await p.locator('main').innerText()))

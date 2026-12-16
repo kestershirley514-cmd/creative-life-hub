@@ -118,7 +118,7 @@ const axe = async (p, name) => { const v = await axeRun(p); if (v.length) axeAll
   await p.goto(U + '#/modules/mindful'); await p.reload(); await p.getByRole('heading', { name: /Mindful Moments/ }).waitFor()
   await p.getByRole('button', { name: /Avondrust met mijn stem van dit apparaat verwijderen/ }).click()
   ok('Delete removes the audio', !(await getAll(p, 'media')).some((m) => /audio/.test(m.type)))
-  await p.getByRole('button', { name: 'Ongedaan maken' }).click(); await p.waitForTimeout(400)
+  await p.getByRole('button', { name: 'Ongedaan maken', exact: true }).click(); await p.waitForTimeout(400)
   ok('Undo brings it back', (await getAll(p, 'media')).some((m) => /audio/.test(m.type)))
 
   ok('axe WCAG A/AA on all Mindful screens', axeAll.length === 0, axeAll.join(' | '))

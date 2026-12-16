@@ -54,7 +54,7 @@ const closeSheet = async (p) => { await p.keyboard.press('Escape'); await p.loca
   await p.getByRole('button', { name: 'Remove packing-list.pdf' }).click()
   await p.getByText('Attachment removed').waitFor()
   ok('Remove attachment', (await chip.count()) === 0)
-  await p.getByRole('button', { name: 'Undo' }).click()
+  await p.getByRole('button', { name: 'Undo', exact: true }).click()
   await p.locator('.file-chip').waitFor()
   ok('Undo brings attachment back', (await p.locator('.file-chip').count()) === 1)
   await closeSheet(p)

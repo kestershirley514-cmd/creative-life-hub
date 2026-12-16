@@ -111,7 +111,7 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 export function TripView({ id }: { id: string }) {
-  const { items, openItem } = useStore()
+  const { items, openItem, deleteItem } = useStore()
   const trip = items.find((i) => i.id === id && i.kind === 'trip')
   const key = `clh.trip-tab.${id}`
   const [tab, setTab] = useState<Tab>(() => (sessionStorage.getItem(key) as Tab) ?? 'plan')
@@ -152,6 +152,9 @@ export function TripView({ id }: { id: string }) {
           </div>
         )}
       </div>
+      <button className="btn quiet-danger trip-delete" onClick={async () => { await deleteItem(trip.id); go('/modules/travel') }}>
+        <Icon name="trash" size={18} /> {t("Delete trip (you can undo)")}
+      </button>
     </div>
   )
 }

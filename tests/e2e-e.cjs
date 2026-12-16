@@ -102,7 +102,7 @@ const axe = async (p, label) => {
   await p.getByRole('button', { name: 'Remove photo' }).click()
   await p.getByText('Attachment removed').waitFor()
   ok('Remove photo from viewer', (await p.locator('dialog.sheet .tile').count()) === 1)
-  await p.getByRole('button', { name: 'Undo' }).click()
+  await p.getByRole('button', { name: 'Undo', exact: true }).click()
   await p.waitForTimeout(300)
   ok('Undo brings photo back', (await p.locator('dialog.sheet .tile').count()) === 2)
   ok('Album picker in editor', (await p.locator('dialog select').first().locator('option').allInnerTexts()).includes('Sicily'))

@@ -249,6 +249,7 @@ export const NL: Record<string, string> = {
   "Delete (you can undo)": "Verwijderen (je kunt het ongedaan maken)",
   "Delete album (its memories stay)": "Album verwijderen (de herinneringen blijven)",
   "Delete recipe (you can undo)": "Recept verwijderen (je kunt het ongedaan maken)",
+  "Delete trip (you can undo)": "Reis verwijderen (je kunt het ongedaan maken)",
   "Delete room and its saved ideas (you can undo)": "Kamer en bewaarde ideeën verwijderen (je kunt het ongedaan maken)",
   "Delete trip and its journal (you can undo)": "Reis en dagboek verwijderen (je kunt het ongedaan maken)",
   "Delete {title} from this device (you can undo)": "{title} van dit apparaat verwijderen (je kunt het ongedaan maken)",

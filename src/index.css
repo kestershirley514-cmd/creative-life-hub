@@ -589,3 +589,4 @@ a.btn.primary { color: #fff; }
 /* Trip sections: six tabs in two calm rows of three, all visible at once */
 .tabs.trip-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; overflow: visible; }
 .tabs.trip-tabs button { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.trip-delete{align-self:flex-start;margin-top:24px}

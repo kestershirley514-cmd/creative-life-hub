@@ -24,7 +24,7 @@ const ok = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAIL'}
   await p.getByText('Saved to Inbox').waitFor()
   ok('Quick capture saves to Inbox with toast', true)
   // Undo
-  await p.getByRole('button', { name: 'Undo' }).click()
+  await p.getByRole('button', { name: 'Undo', exact: true }).click()
   await p.waitForTimeout(300)
   await p.goto('http://localhost:4173/#/inbox')
   ok('Undo removes the capture', (await p.locator('.row').count()) === 0)

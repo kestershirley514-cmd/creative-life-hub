@@ -131,7 +131,7 @@ const capture = async (p, text) => {
   await p.getByRole('button', { name: /Add as steps to/ }).click(); await p.waitForTimeout(200)
   let nonna = (await dbAll(p, 'items')).find((i) => i.title.includes('Nonna'))
   ok('Add as steps: 3 clean steps (numbers/bullets stripped)', nonna.steps?.length === 3 && nonna.steps[0].text === 'Pick a date with Nonna' && nonna.steps[2].text.startsWith('Book a table'))
-  await p.getByRole('button', { name: 'Undo' }).click(); await p.waitForTimeout(200)
+  await p.getByRole('button', { name: 'Undo', exact: true }).click(); await p.waitForTimeout(200)
   nonna = (await dbAll(p, 'items')).find((i) => i.title.includes('Nonna'))
   ok('Undo removes the added steps', !nonna.steps?.length)
   await p.getByRole('button', { name: 'Save as note' }).click(); await p.waitForTimeout(200)
