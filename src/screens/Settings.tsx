@@ -10,6 +10,7 @@ import { lastBackupAt } from '../data/backup'
 import { relativeDays } from './Data'
 import { AI_MODELS, aiKey } from '../ai/assistant'
 import { useEffect, useRef, useState } from 'react'
+import { disableLock, enableLock, lockNow, lockSupported, setLockDelay, useLockCfg } from '../components/AppLock'
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -99,10 +100,52 @@ export function Settings() {
         <Toggle label={t("Keep full-size photos")} hint={t("Off: photos are stored at high screen quality (2048 px), using far less space. On: originals are kept.")} checked={s.keepOriginals} onChange={set('keepOriginals')} />
       </Group>
 
+      <LockSettings />
+
       <AiSettings />
 
       <AppVersion />
     </div>
+  )
+}
+
+function LockSettings() {
+  const { showToast } = useStore()
+  const cfg = useLockCfg()
+  const [ok, setOk] = useState<boolean | null>(null)
+  const [code, setCode] = useState('')
+  useEffect(() => { void lockSupported().then(setOk) }, [])
+  const turnOn = async () => {
+    try { setCode(await enableLock(1)) }
+    catch { showToast(t('Face ID was not set up. Nothing changed — you can try again.')) }
+  }
+  return (
+    <section className="group" aria-labelledby="lock-set-h">
+      <h2 className="label" id="lock-set-h">{t('Lock')}</h2>
+      <div className="card flush">
+        {ok === false && !cfg ? (
+          <p className="setting row-meta">{t('Face ID or a device code is not available for this app on this device.')}</p>
+        ) : (
+          <Toggle label={t('Lock with Face ID')} hint={t('When you open the app, it asks for Face ID (or your phone code). Off by default.')} checked={!!cfg} onChange={(v) => { if (v) void turnOn(); else { disableLock(); setCode(''); showToast(t('Lock is off.')) } }} />
+        )}
+        {cfg && (
+          <Choice label={t('Lock again after')} value={String(cfg.delay)} onChange={(v) => setLockDelay(Number(v))}
+            options={[['0', t('Right away')], ['1', t('1 min')], ['5', t('5 min')], ['15', t('15 min')]]} />
+        )}
+        {cfg && !code && <div className="setting"><button className="btn" onClick={lockNow}>{t('Lock now')}</button></div>}
+      </div>
+      {code && (
+        <div className="card stack-sm lock-code-card" role="status">
+          <p className="row-title">{t('Your recovery code')}</p>
+          <p className="lock-code">{code}</p>
+          <p className="muted small">{t('If Face ID ever stops working, this code opens the app. Write it down or put it in your Notes or password app — not in this app. You will only see it now.')}</p>
+          <div className="photo-actions">
+            <button className="btn" onClick={() => navigator.clipboard?.writeText(code).then(() => showToast(t('Copied')), () => undefined)}>{t('Copy')}</button>
+            <button className="btn primary" onClick={() => setCode('')}>{t('I saved it')}</button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 

@@ -17,6 +17,7 @@ import { Inbox, Later } from './screens/Lists'
 import { Settings } from './screens/Settings'
 import { Data } from './screens/Data'
 import { resolveLang, setLang } from './i18n'
+import { LockGate } from './components/AppLock'
 
 function ApplySettings() {
   const { settings } = useStore()
@@ -59,9 +60,11 @@ export default function App() {
   return (
     <StoreProvider>
       <ApplySettings />
-      <Screens />
-      <QuickCapture />
-      <ItemSheet />
+      <LockGate>
+        <Screens />
+        <QuickCapture />
+        <ItemSheet />
+      </LockGate>
       <ToastHost />
     </StoreProvider>
   )
